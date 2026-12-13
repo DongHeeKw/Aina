@@ -1,4 +1,6 @@
 # Aina — founder discussion and product specification, expanded handoff
+
+> Execution order is defined by the canonical [P0–P7 phase plan](../delivery/PHASE_PLAN.md). Earlier priority shorthand in this document is not a delivery phase ID.
 Date: 2026-12-13. This is a comprehensive public-safe paraphrase of the product discussion, not a private transcript. Read with PRD and architecture.
 
 ## The problem and long-term product

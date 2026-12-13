@@ -22,16 +22,16 @@ flowchart TD
   P1 --> P5
   P2 --> P5
   P2 --> P6
-  P5 -->|"optional presentation channel"| P6
+  P5 -->|"complete presentation workflow"| P6
   P3 --> P7
   P5 --> P7
 ```
-P3 tracking spike can begin after P0 independently of P2; complete real-product AR gate requires validated P2 assets. P1 and P2 can run concurrently; E01 never blocks P0. P4 is independent of P5 and P6. P5 can work with licensed static 3D/2D previews before AR. P6 partner SDK contract can be designed before P5; no deployment until rights and privacy gates. P7 remains research unless product and safety review approve. No time estimates promised; gate on evidence.
+P3 tracking spike can begin after P0 independently of P2; complete real-product AR gate requires validated P2 assets. P1 and P2 can run concurrently; E01 never blocks P0. P4 is independent of P5 and P6. P5 can work with licensed static 3D/2D previews before AR. P6 partner SDK contract and D01/D02 sandbox work can begin after G2 before P5; G6 requires G5 for the complete presentation workflow. No deployment until rights and privacy gates. P7 remains research unless product and safety review approve. No time estimates promised; gate on evidence.
 
 ## Phase overview
 | Phase | Deliverable / user-visible behavior | Entry | Exit evidence |
 |---|---|---|---|
-| P0 | Share fixture URL, inspect real 3D avatar, change garment, save/reopen offline | approved synthetic assets + Android environment | G0 build/CI and actual physical-device viewer, A00–A07 |
+| P0 | Share fixture URL, inspect real 3D avatar, change garment, save/reopen offline | Android environment; E02 assets required before A05 | G0 build/CI and actual physical-device viewer, A00–A07 |
 | P1 | Owned/wishlist wardrobe, outfit builder, tomorrow recommendation and editable memory | G0 | G1 deterministic recommendations, local CRUD, consent/reminder tests |
 | P2 | Authorized catalog adapter, reusable approximate 3D asset pipeline, optional 2D VTON | G0; rights gate for live source | G2 job/cache/asset fidelity evidence; fixture fallback; no false fit claims |
 | P3 | On-device live pose-driven avatar and camera AR for supported garments | G0; P2 for real-product path | G3 device tracking, occlusion limitations, thermal and fallback tests |

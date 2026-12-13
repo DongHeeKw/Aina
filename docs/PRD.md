@@ -1,5 +1,7 @@
 # Product requirements — Aina v0.1
 
+> Execution order is defined by the canonical [P0–P7 phase plan](delivery/PHASE_PLAN.md). Earlier priority shorthand in this document is not a delivery phase ID.
+
 ## Problem and product thesis
 Offline fitting costs time for buyers and sellers; online catalog images do not show how an item coordinates with items already owned. Aina is a user-controlled personal fashion assistant, not a body evaluator or an advertising feed disguised as a stylist. A persistent clothed faceless avatar provides a neutral viewing surface. The same product asset may be reused for multiple sessions; personalized presentation is not proof of fit.
 
