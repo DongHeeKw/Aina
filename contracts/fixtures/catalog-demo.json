@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "source": "DEMO",
+  "merchantId": "demo",
+  "products": [
+    {
+      "id": "demo-top-001",
+      "url": "https://demo.aina.invalid/products/top-001",
+      "title": "Sample ivory cotton shirt",
+      "category": "TOP",
+      "variants": [
+        {
+          "id": "demo-top-001-ivory",
+          "sku": "DEMO-001-IV",
+          "color": "ivory",
+          "sizeLabel": "sample",
+          "priceMinor": 29000,
+          "currency": "KRW",
+          "availability": "UNKNOWN",
+          "assetId": "demo-outfit-01"
+        }
+      ]
+    },
+    {
+      "id": "demo-top-002",
+      "url": "https://demo.aina.invalid/products/top-002",
+      "title": "Sample navy shirt",
+      "category": "TOP",
+      "variants": [
+        {
+          "id": "demo-top-002-navy",
+          "sku": "DEMO-002-NV",
+          "color": "navy",
+          "sizeLabel": "sample",
+          "priceMinor": 32000,
+          "currency": "KRW",
+          "availability": "UNKNOWN",
+          "assetId": "demo-outfit-02"
+        }
+      ]
+    }
+  ],
+  "note": "Synthetic metadata only. GLB assets not yet generated. No external fetch."
+}

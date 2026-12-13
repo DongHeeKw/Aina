@@ -43,3 +43,15 @@
 git clone https://github.com/DongHeeKw/Aina.git
 cd Aina
 ```
+
+## Expanded implementation handoff (2026-12-13)
+Read [AGENTS.md](AGENTS.md) first. Detailed context and source links now live here:
+- [00 Product context and complete workflows](docs/implementation/00_CONTEXT_AND_PRODUCT.md)
+- [01 Creator, video, AI model and engineering references](docs/implementation/01_REFERENCE_CATALOG.md)
+- [02 Model and asset experiments, FASHN commands](docs/implementation/02_MODEL_AND_ASSET_LAB.md)
+- [03 Android build playbook and contracts](docs/implementation/03_ANDROID_BUILD_PLAYBOOK.md)
+- [04 UI design and acceptance matrix](docs/implementation/04_UI_AND_QA.md)
+- [05 Agent and commerce integration](docs/implementation/05_AGENT_AND_COMMERCE.md)
+- [Synthetic catalog fixture](contracts/fixtures/catalog-demo.json) and [experiment log](experiments/README.md).
+
+Visual inspiration: [@shopbrynor original video](https://www.tiktok.com/@shopbrynor/video/7644064664845946120), [indexed reference](https://shorti.kr/v/tiktok_7644064664845946120). Creator's AI status is unverified; reference only, no affiliation. No previous image binaries were recovered. No Android build or model experiment has run yet.
