@@ -55,3 +55,16 @@ Read [AGENTS.md](AGENTS.md) first. Detailed context and source links now live he
 - [Synthetic catalog fixture](contracts/fixtures/catalog-demo.json) and [experiment log](experiments/README.md).
 
 Visual inspiration: [@shopbrynor original video](https://www.tiktok.com/@shopbrynor/video/7644064664845946120), [indexed reference](https://shorti.kr/v/tiktok_7644064664845946120). Creator's AI status is unverified; reference only, no affiliation. No previous image binaries were recovered. No Android build or model experiment has run yet.
+
+## Canonical phase plan and graphical architecture (v0.2)
+- [Phase dependency DAG, P0–P7 and gated task backlog](docs/delivery/PHASE_PLAN.md)
+- [Requirements traceability](docs/delivery/TRACEABILITY.md)
+- [Live implementation status](docs/delivery/STATUS.md)
+- [Architecture diagram index](docs/architecture/00_INDEX.md)
+- [System context / containers / deployment](docs/architecture/01_SYSTEM.md)
+- [Android dependencies / UDF / runtime sequence / lifecycle](docs/architecture/02_ANDROID.md)
+- [AI / garment / mobile GPU pipelines](docs/architecture/03_RENDER_AI.md)
+- [Backend / ERD / jobs / recommendation / merchant](docs/architecture/04_BACKEND_DATA.md)
+- [Interfaces and quality scenarios](docs/architecture/05_INTERFACES.md)
+
+All diagrams are editable Mermaid in Markdown and render on GitHub. Canonical phase IDs P0–P7 supersede earlier informal phase labels; existing tasks retained. Current state: design and fixture only; G0–G7 are TODO, no build or inference measured.

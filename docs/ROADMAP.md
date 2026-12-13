@@ -1,5 +1,7 @@
 # Implementation roadmap and TDD
 
+> Canonical execution order: [P0–P7 phase plan and dependency DAG](delivery/PHASE_PLAN.md), [traceability](delivery/TRACEABILITY.md), [status](delivery/STATUS.md). This older task list remains a reference; new IDs A08/B05–B09/C06–C11/D04–D06 and full gate criteria are in the phase plan. P0 completes at A08, not merely A07.
+
 Each milestone is gated by evidence, not elapsed time. Begin from empty repo. Do not claim working features until demonstrated.
 
 | ID | Task | Red → Green → acceptance |

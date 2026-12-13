@@ -1,5 +1,7 @@
 # Android-first software architecture
 
+> Detailed graphical baseline: [architecture index](architecture/00_INDEX.md). See C4-style context/container/component diagrams, compile-time dependencies, Android sequences, renderer lifecycle, AI/3D pipelines, ERD, deployment and interface contracts. [Canonical phase plan](delivery/PHASE_PLAN.md) defines release order. All diagrams describe target design, not verified runtime.
+
 ## Context and dependency graph
 ```mermaid
 flowchart TD
