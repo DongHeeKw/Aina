@@ -2,7 +2,13 @@
 
 **Your personal fashion companion.** — 거울을 넘어, 내 옷장과 쇼핑을 연결하는 개인 AI 코디네이터.
 
-상태: 설계 및 기술 검증 준비. 아직 앱 빌드나 AR 성능 검증은 완료되지 않았다.
+**[Android 1.5 로컬 버전 실행 안내](apps/android/README.md)** · [3D 스튜디오](docs/delivery/preview/studio.png) · [추천 태그](docs/delivery/preview/tags.png) · [내 옷장](docs/delivery/preview/wardrobe.png) · [공유 화면](docs/delivery/preview/review.png)
+
+[Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) 상품 이미지와 합성 실루엣으로 학습한 모델이 옷의 윤곽과 내부 특징을 분석한다. 단색 배경에 옷 한 벌이 온전히 보이는 사진에서 종류와 색상을 제안한다. 한글·영문 이름으로 종류를 알 수 있으면 이름을 우선한다. 저장한 상의의 색상을 3D 샘플에 적용할 수 있다. 기기에서만 처리하고, 사용자가 태그를 선택한 후 직접 저장한다.
+
+내 옷을 사진과 함께 등록하고 보유 여부, 이름, 색상, 링크로 검색할 수 있다. 공유한 HTTPS 링크는 쇼핑몰에 접속하지 않고 직접 입력한 정보와 함께 기기에 저장한다. JSON 내보내기에는 상품 링크가 포함되며 사진은 제외된다.
+
+Android 15 에뮬레이터에서 샘플 두 벌을 3D로 회전하고 교체할 수 있다. 개인 옷은 사진과 정보로 표시한다. 저장한 코디는 비행기 모드에서도 다시 열 수 있다. 실기기 검증과 출시 여부는 [진행 상황](docs/delivery/STATUS.md)을 참고한다.
 
 ## Vision
 
@@ -37,7 +43,7 @@
 4. 손가락 회전 및 의류 교체, 오프라인 재실행.
 5. 실제 기기 테스트 결과 기록.
 
-초기 Android scaffold는 다음 구현 단계에서 생성한다. Gradle wrapper 및 실제 테스트가 추가되기 전에는 빌드 가능하다고 간주하지 않는다.
+Gradle wrapper와 테스트는 `apps/android`에 있다. 프리뷰 실행에는 JDK 17과 Android SDK 35가 필요하다.
 
 ```bash
 git clone https://github.com/DongHeeKw/Aina.git
@@ -52,9 +58,9 @@ Read [AGENTS.md](AGENTS.md) first. Detailed context and source links now live he
 - [03 Android build playbook and contracts](docs/implementation/03_ANDROID_BUILD_PLAYBOOK.md)
 - [04 UI design and acceptance matrix](docs/implementation/04_UI_AND_QA.md)
 - [05 Agent and commerce integration](docs/implementation/05_AGENT_AND_COMMERCE.md)
-- [Synthetic catalog fixture](contracts/fixtures/catalog-demo.json) and [experiment log](experiments/README.md).
+- [Synthetic catalog fixture](contracts/fixtures/catalog-demo.json) and [experiment instructions](docs/implementation/02_MODEL_AND_ASSET_LAB.md).
 
-Visual inspiration: [@shopbrynor original video](https://www.tiktok.com/@shopbrynor/video/7644064664845946120), [indexed reference](https://shorti.kr/v/tiktok_7644064664845946120). Creator's AI status is unverified; reference only, no affiliation. No previous image binaries were recovered. No Android build or model experiment has run yet.
+Visual inspiration: [@shopbrynor original video](https://www.tiktok.com/@shopbrynor/video/7644064664845946120), [indexed reference](https://shorti.kr/v/tiktok_7644064664845946120). Creator's AI status is unverified; reference only, no affiliation. No previous image binaries were recovered. The initial handoff predates the local Android preview.
 
 ## Canonical phase plan and graphical architecture (v0.2)
 - [Phase dependency DAG, P0–P7 and gated task backlog](docs/delivery/PHASE_PLAN.md)
@@ -67,4 +73,4 @@ Visual inspiration: [@shopbrynor original video](https://www.tiktok.com/@shopbry
 - [Backend / ERD / jobs / recommendation / merchant](docs/architecture/04_BACKEND_DATA.md)
 - [Interfaces and quality scenarios](docs/architecture/05_INTERFACES.md)
 
-All diagrams are editable Mermaid in Markdown and render on GitHub. Canonical phase IDs P0–P7 supersede earlier informal phase labels; existing tasks retained. Current state: design and fixture only; G0–G7 are TODO, no build or inference measured.
+All diagrams are editable Mermaid in Markdown and render on GitHub. Canonical phase IDs P0–P7 supersede earlier informal phase labels; existing tasks retained. See [live status](docs/delivery/STATUS.md) for build evidence and open gates.

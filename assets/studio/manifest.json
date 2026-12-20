@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "rigVersion": "aina-rig-v1",
+  "pipelineVersion": 1,
+  "kind": "APPROXIMATE_3D",
+  "licenseRef": "demo-owned",
+  "sourceRevision": 1,
+  "inferredGeometry": true,
+  "demo-outfit-01": {
+    "sourceId": "demo-top-001",
+    "byteLength": 1755436,
+    "sha256": "e215cf1c9a7a719b2ef4655506f94de8c817e291d696cc8d925b08686820bd28"
+  },
+  "demo-outfit-02": {
+    "sourceId": "demo-top-002",
+    "byteLength": 1536448,
+    "sha256": "e17fc77da1f79cf5054bbcce5167b9c44a839322c91ed6c5b7cdf44b5401d78f"
+  }
+}

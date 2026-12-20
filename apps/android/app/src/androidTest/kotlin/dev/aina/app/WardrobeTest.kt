@@ -1,0 +1,127 @@
+package dev.aina.app
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.aina.data.openWardrobe
+import dev.aina.data.readCatalog
+import dev.aina.domain.Category
+import dev.aina.domain.Piece
+import dev.aina.domain.Shade
+import java.io.File
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class WardrobeTest {
+    private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test fun savedColorsSurviveRestartWithoutReplacingTheOriginal() = runBlocking {
+        val name = "look-storage-test"
+        ctx.deleteDatabase(name)
+        val catalog = readCatalog(ctx.assets)
+        val shirt = catalog.shirts.first()
+        val initial = openWardrobe(ctx, name)
+        try {
+            initial.save(shirt)
+            initial.save(shirt, Shade.SAGE)
+            initial.save(shirt, Shade.SAGE)
+        } finally {
+            initial.close()
+        }
+        val restored = openWardrobe(ctx, name)
+        try {
+            val looks = restored.savedVariants.first().map { requireNotNull(catalog.restoreLook(it)) }
+            assertEquals(2, looks.size)
+            val recolored = looks.single { it.shade == Shade.SAGE }
+            restored.remove(recolored.key)
+            assertEquals(listOf(shirt.variant), restored.savedVariants.first())
+        } finally {
+            restored.close()
+            ctx.deleteDatabase(name)
+        }
+    }
+
+    @Test fun savesOneOutfitAcrossReopenAndDeletes() = runBlocking {
+        val name = "wardrobe-test"
+        ctx.deleteDatabase(name)
+        val shirt = readCatalog(ctx.assets).shirts.last()
+        val first = openWardrobe(ctx, name)
+        try {
+            first.save(shirt)
+            first.save(shirt)
+        } finally {
+            first.close()
+        }
+        val reopened = openWardrobe(ctx, name)
+        try {
+            assertEquals(listOf(shirt.variant), reopened.savedVariants.first())
+            reopened.remove(shirt.variant)
+            assertTrue(reopened.savedVariants.first().isEmpty())
+        } finally {
+            reopened.close()
+        }
+        ctx.deleteDatabase(name)
+        Unit
+    }
+
+    @Test fun upgradeKeepsSavedOutfitsAndManualItemsSurviveRestart() = runBlocking {
+        val name = "upgrade-test"
+        ctx.deleteDatabase(name)
+        ctx.openOrCreateDatabase(name, Context.MODE_PRIVATE, null).use { db ->
+            db.execSQL("CREATE TABLE outfits (variant TEXT NOT NULL, savedAt INTEGER NOT NULL, PRIMARY KEY(variant))")
+            db.execSQL("INSERT INTO outfits VALUES ('demo-top-002-navy', 100)")
+            db.version = 1
+        }
+        val photo = byteArrayOf(1, 2, 3)
+        val piece = Piece.create("Court sneakers", Category.SHOES, "Cream", true, "", thumbnail = photo)
+        val db = openWardrobe(ctx, name)
+        try {
+            assertEquals(listOf("demo-top-002-navy"), db.savedVariants.first())
+            db.put(piece)
+            db.put(piece.copy(owned = false))
+        } finally {
+            db.close()
+        }
+        val restored = openWardrobe(ctx, name)
+        try {
+            val row = restored.pieces.first().single()
+            assertEquals(piece.title, row.title)
+            assertFalse(row.owned)
+            assertArrayEquals(photo, row.thumbnail)
+            restored.deletePiece(row.id)
+            assertTrue(restored.pieces.first().isEmpty())
+            assertEquals(1, restored.savedVariants.first().size)
+            restored.put(piece)
+            restored.clear()
+            assertTrue(restored.pieces.first().isEmpty() && restored.savedVariants.first().isEmpty())
+        } finally {
+            restored.close()
+            ctx.deleteDatabase(name)
+        }
+    }
+
+    @Test fun photoImportBoundsThumbnailAndRejectsUnreadableContent() {
+        val file = File.createTempFile("garment", ".png", ctx.cacheDir)
+        try {
+            val source = Bitmap.createBitmap(800, 400, Bitmap.Config.ARGB_8888)
+            file.outputStream().use { source.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            source.recycle()
+            val thumbnail = garmentThumbnail(ctx.contentResolver, Uri.fromFile(file))
+            val decoded = BitmapFactory.decodeByteArray(thumbnail, 0, thumbnail.size)
+            assertTrue(decoded.width in 1..320)
+            assertEquals(decoded.width, 2 * decoded.height)
+            decoded.recycle()
+            file.writeText("not an image")
+            assertTrue(runCatching { garmentThumbnail(ctx.contentResolver, Uri.fromFile(file)) }.isFailure)
+        } finally {
+            file.delete()
+        }
+    }
+}

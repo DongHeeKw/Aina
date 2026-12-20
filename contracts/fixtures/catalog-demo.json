@@ -40,5 +40,5 @@
       ]
     }
   ],
-  "note": "Synthetic metadata only. GLB assets not yet generated. No external fetch."
+  "note": "Synthetic metadata only. Bundled examples are in assets/studio. No external fetch."
 }

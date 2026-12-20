@@ -1,2 +1,0 @@
-# Experiments
-Follow docs/implementation/02_MODEL_AND_ASSET_LAB.md. E01 FASHN and E02 original GLB are independent; E02 is required for P0. Status: NOT RUN. Record source revision, separate code/weights/data licenses, fixture provenance, hardware, exact commands, measured times, quality results, limitations, decision. Store model weights and personal media outside Git. Create reports E01.md etc only with actual observations.
