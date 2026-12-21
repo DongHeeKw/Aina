@@ -1,5 +1,6 @@
 # Live implementation status
-Baseline 2026-12-13: documentation and synthetic catalog metadata committed. No Android scaffold, GLB binary, model weights, inference or device benchmark has been verified. Update this file after each task.
+For current work, see the [agent handoff](agent-handoff.md). The 2026-12-13 baseline contained documentation and synthetic catalog metadata. The local Android implementation and its evidence are recorded below. Update this file after each task.
+
 | Gate | State | Blocking evidence |
 |---|---|---|
 | G0 | BLOCKED | Android emulator preview available. Physical device checks, remaining A00–A08 and E02 acceptance pending. |
