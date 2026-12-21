@@ -2,9 +2,11 @@
 
 **Your personal fashion companion.** — 거울을 넘어, 내 옷장과 쇼핑을 연결하는 개인 AI 코디네이터.
 
-**[Android 1.5 로컬 버전 실행 안내](apps/android/README.md)** · [3D 스튜디오](docs/delivery/preview/studio.png) · [추천 태그](docs/delivery/preview/tags.png) · [내 옷장](docs/delivery/preview/wardrobe.png) · [공유 화면](docs/delivery/preview/review.png)
+**[Android 1.6 로컬 버전 실행 안내](apps/android/README.md)** · [3D 스튜디오](docs/delivery/preview/studio.png) · [추천 태그](docs/delivery/preview/tags.png) · [내 옷장](docs/delivery/preview/wardrobe.png) · [공유 화면](docs/delivery/preview/review.png)
 
 [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) 상품 이미지와 합성 실루엣으로 학습한 모델이 옷의 윤곽과 내부 특징을 분석한다. 단색 배경에 옷 한 벌이 온전히 보이는 사진에서 종류와 색상을 제안한다. 한글·영문 이름으로 종류를 알 수 있으면 이름을 우선한다. 저장한 상의의 색상을 3D 샘플에 적용할 수 있다. 기기에서만 처리하고, 사용자가 태그를 선택한 후 직접 저장한다.
+
+네이버 스마트스토어 상품 링크에서 스토어 ID와 상품 번호를 표시하고, 공유받은 이름을 편집할 수 있다. 옷 사진을 선택한 후 **내 사진에 옷 올려보기**를 누르면 별도의 사진 위에서 옷 이미지를 이동하고 크기를 바꿀 수 있다. 2D 미리보기를 닫으면 두 번째 사진은 저장하지 않는다.
 
 내 옷을 사진과 함께 등록하고 보유 여부, 이름, 색상, 링크로 검색할 수 있다. 공유한 HTTPS 링크는 쇼핑몰에 접속하지 않고 직접 입력한 정보와 함께 기기에 저장한다. JSON 내보내기에는 상품 링크가 포함되며 사진은 제외된다.
 

@@ -44,15 +44,18 @@ class MainActivity : ComponentActivity() {
     private fun receive(intent: Intent) {
         if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") {
             val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
+            val subject = intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString()
             if (studio.panel != Panel.EDITOR) {
-                studio.review(text)
+                studio.review(text, subject)
                 return
             }
-            val link = normalize(text)
+            val share = shoppingShare(text, subject)
+            val link = share?.url ?: normalize(text)
             if (link == null) {
                 Toast.makeText(this, R.string.invalid, Toast.LENGTH_LONG).show()
             } else if (link != studio.suggestedLink) {
-                studio.incomingLink = link
+                val title = share?.title.orEmpty()
+                studio.incomingLink = if (title.isBlank()) link else title + "\n" + link
             }
         }
     }
@@ -70,6 +73,8 @@ class StudioModel(app: Application, private val state: SavedStateHandle) : Andro
     var draft by mutableStateOf<Piece?>(null)
         private set
     var suggestedLink by mutableStateOf("")
+        private set
+    var sharedProduct by mutableStateOf<ShoppingShare?>(null)
         private set
     var incomingLink by mutableStateOf<String?>(null)
     var saving by mutableStateOf(false)
@@ -106,6 +111,7 @@ class StudioModel(app: Application, private val state: SavedStateHandle) : Andro
         if (next != Panel.EDITOR) {
             draft = null
             suggestedLink = ""
+            sharedProduct = null
         }
         panel = next
         state["panel"] = next
@@ -114,16 +120,21 @@ class StudioModel(app: Application, private val state: SavedStateHandle) : Andro
         message = 0
     }
 
-    fun review(text: String?) {
+    fun review(text: String?, subject: String? = null) {
         when (val result = catalog.review(text)) {
             is Import.Review -> open(Panel.REVIEW, result.shirt)
             Import.Invalid -> { open(Panel.LINK); message = R.string.invalid }
-            Import.Unsupported -> edit(link = normalize(text).orEmpty())
+            Import.Unsupported -> {
+                val share = shoppingShare(text, subject)
+                edit(link = share?.url ?: normalize(text).orEmpty())
+                sharedProduct = share
+            }
         }
     }
 
     fun edit(piece: Piece? = null, link: String = "") {
         draft = piece
+        sharedProduct = null
         suggestedLink = link
         open(Panel.EDITOR)
     }

@@ -11,8 +11,8 @@ android {
         minSdk = 26
         applicationId = "dev.aina.app"
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.5-local"
+        versionCode = 7
+        versionName = "1.6-local"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }

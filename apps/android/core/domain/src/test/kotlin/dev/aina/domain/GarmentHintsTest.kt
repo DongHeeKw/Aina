@@ -23,4 +23,14 @@ class GarmentHintsTest {
         assertNull(GarmentHints.shade(IntArray(1024) { 0xf8f8f8 }, 32, 32))
         assertNull(GarmentHints.shade(IntArray(1024) { if (it % 2 == 0) navy else 0xb43231 }, 32, 32))
     }
+
+    @Test fun shadedFabricKeepsSubtleGreenSeparateFromNeutralGrey() {
+        fun swatch(rgb: Int): Shade? {
+            val image = IntArray(32 * 32) { if (it % 32 in 8..23 && it / 32 in 5..26) rgb else 0xf1eee8 }
+            return GarmentHints.shade(image, 32, 32)
+        }
+        assertEquals(Shade.SAGE, swatch(0x778f80))
+        assertEquals(Shade.GREY, swatch(0x888b8b))
+        assertEquals(Shade.NAVY, swatch(0x203059))
+    }
 }

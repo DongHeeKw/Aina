@@ -1,4 +1,4 @@
-# Aina 1.5 local preview
+# Aina 1.6 local preview
 
 ## Suggest tags from a photo
 
@@ -44,6 +44,27 @@ Choose **+ Add item** to enter a garment name, category, color and ownership sta
 To start from a store link, share a single HTTPS URL to Aina or paste it using the chain icon. For a link outside the sample catalog, enter the details yourself. Aina saves the link without contacting the store. If a new link arrives while the item editor is open, choose **Keep editing** to preserve the draft or **Discard and open** to switch to the new link.
 
 Tap the hanger to [open the wardrobe](../../docs/delivery/preview/wardrobe.png). Search by name, color or link, filter by **Owned** or **Wishlist**, and tap an item to edit or delete it. Similar items require confirmation. **Export** writes a JSON file with your item details, links, saved outfit IDs and preview colors. It excludes photos. Choose a private destination. **Delete all** clears local items and outfits after confirmation. Existing export files remain in their chosen destination.
+
+## Use a Naver link and a photo of your own
+
+Share a direct product link from a Naver Smart Store or Brand Store to Aina.
+The editor displays the store ID and product number. If the sender includes a
+title in the share subject or before the URL, Aina fills an editable name. Check
+it before saving. A URL by itself has no item name. Short links stay manual.
+Aina never contacts Naver, pulls photos, verifies the seller or checks stock.
+
+1. In **Add item**, use **Choose photo** for a photo you have permission to
+   use of the clothing by itself against a plain background. This is the
+   wardrobe thumbnail.
+2. Tap **Place on my photo** and choose a second, fully clothed reference
+   photo. It stays in this preview. Closing or backgrounding the preview
+   discards the reference. It never enters wardrobe storage or export.
+3. Drag, pinch or rotate the garment. Use **Size**, **Reset** and **Show original
+   photo** to compare. If the background cannot be separated, the editor
+   shows the full garment image and a notice.
+
+This [local preview](../../contracts/local-preview.md) places a flat image
+manually. It does not create a personal 3D avatar, simulate fabric or measure fit.
 
 ## Try the two sample outfits
 

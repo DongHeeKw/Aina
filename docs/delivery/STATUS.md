@@ -17,6 +17,35 @@ Baseline 2026-12-13: documentation and synthetic catalog metadata committed. No 
 ## Next work
 Finish the P0 gaps recorded below, then repeat the offline flow and profile rendering on a physical device.
 
+## 2026-12-21 · Android 1.6-local · G0 BLOCKED
+
+In the Aina_Preview Android emulator, sent a plain Android text share for
+[this Naver Smart Store URL](https://smartstore.naver.com/aint/products/13041849222).
+The previous editor retained only the link. The new [share parser](../../apps/android/core/domain/src/main/kotlin/dev/aina/domain/ShoppingShare.kt)
+recognizes the store and product ID. Sent the Korean item title from a
+[public listing reference](https://etoland.co.kr/b/hotdeal/view/%EB%82%98%EC%9D%B4%ED%82%A4-%EB%93%9C%EB%9D%BC%EC%9D%B4%ED%95%8F-%EA%B8%B0%EB%8A%A5%EC%84%B1-%EB%9F%AC%EB%8B%9D-%EB%B0%98%ED%8C%94%ED%8B%B0-%EC%8A%A4%ED%8F%AC%EC%B8%A0-%ED%8B%B0%EC%85%94%EC%B8%A0-9524295)
+in the Android share subject. The editor suggested Tops. Saved as a wishlist
+item without a photo, stopped and reopened the app, then verified the full
+Korean name and exact URL in the editor. The separate browser request to Naver
+returned HTTP 429. The app has no network permission. No product feed, price,
+availability, authenticity or merchant image was verified.
+
+In a separate draft, selected the original synthetic shirt image. After the
+initial Grey result, a failing color regression case led to a change in the
+swatch comparison to account for differences between color channels. Repeating
+the picker flow gave Sage. The image alone still produced no confident category.
+For the [photo overlay](../../contracts/local-preview.md) used the Aina studio
+mannequin screenshot as the second photo. Confirmed the cutout mode in Android
+accessibility output, exercised drag, size and reset, and confirmed the
+original/garment toggle. The preview blocks screenshots. No personal image,
+body measurement, branded garment reconstruction or fit validation was used.
+
+From `apps/android`, the new Naver and cutout tests initially failed on missing
+symbols. The shaded fabric case later failed on the Grey classification.
+`./gradlew :core:domain:test --tests '*ShoppingShareTest' --tests '*GarmentHintsTest' :app:assembleDebug --offline`
+passed all six focused checks and assembled the app. G0 and physical-device
+testing remain outstanding.
+
 ## 2026-12-20 · Android 1.5-local · G0 BLOCKED
 
 Trained the [photo classifier](../../tools/train-garment.mjs) using the 60,000 training images in [Zalando Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) and synthetic items. The 82 features cover the outline, aspect ratio, filled area and interior edges. Six garment categories and an unknown class are available. The upstream license accompanies the app. The app contains no training images. Background estimation now models gradual lighting changes, color estimation uses channel histograms and the editor reads pixels in bulk. The editor gives photo tips in English and Korean.

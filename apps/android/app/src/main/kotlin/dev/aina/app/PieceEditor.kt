@@ -34,6 +34,7 @@ import dev.aina.domain.GarmentPhotoModel
 import dev.aina.domain.PhotoHints
 import dev.aina.domain.PhotoIssue
 import dev.aina.domain.Piece
+import dev.aina.domain.shoppingShare
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -49,10 +50,8 @@ internal val Category.label get() = when (this) {
     Category.ACCESSORY -> R.string.accessory
 }
 
-// Only a bounded, re-encoded thumbnail survives the temporary picker grant.
-internal fun garmentThumbnail(resolver: ContentResolver, uri: Uri): ByteArray {
-    val limit = 320
-    val bitmap = if (Build.VERSION.SDK_INT >= 28) {
+internal fun decodeLocalPhoto(resolver: ContentResolver, uri: Uri, limit: Int): Bitmap {
+    return if (Build.VERSION.SDK_INT >= 28) {
         ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri)) { decoder, info, _ ->
             val size = info.size
             val longest = maxOf(size.width, size.height)
@@ -74,6 +73,11 @@ internal fun garmentThumbnail(resolver: ContentResolver, uri: Uri): ByteArray {
         }
         requireNotNull(resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) })
     }
+}
+
+// Only a bounded, re-encoded garment thumbnail survives the temporary picker grant.
+internal fun garmentThumbnail(resolver: ContentResolver, uri: Uri): ByteArray {
+    val bitmap = decodeLocalPhoto(resolver, uri, 320)
     try {
         val bytes = ByteArrayOutputStream()
         check(bitmap.compress(Bitmap.CompressFormat.JPEG, 84, bytes))
@@ -119,7 +123,7 @@ internal fun PieceEditor(model: StudioModel) {
     val resolver = LocalContext.current.contentResolver
     val scope = rememberCoroutineScope()
     val id = rememberSaveable { original?.id ?: UUID.randomUUID().toString() }
-    var name by rememberSaveable { mutableStateOf(original?.title.orEmpty()) }
+    var name by rememberSaveable { mutableStateOf(original?.title ?: model.sharedProduct?.title.orEmpty()) }
     var color by rememberSaveable { mutableStateOf(original?.color.orEmpty()) }
     var category by rememberSaveable { mutableStateOf(original?.category ?: Category.TOP) }
     var owned by rememberSaveable { mutableStateOf(original?.owned ?: model.suggestedLink.isBlank()) }
@@ -138,7 +142,14 @@ internal fun PieceEditor(model: StudioModel) {
             reading = false
         }
     }
-    if (model.suggestedLink.isNotEmpty()) Text(stringResource(R.string.link_note), color = Muted)
+    val naver = remember(link) { shoppingShare(link) }
+    if (naver != null) {
+        Column(Modifier.fillMaxWidth().background(Color(0xffeaf0e4), RoundedCornerShape(16.dp)).padding(14.dp)) {
+            Text(stringResource(R.string.naver_source, naver.store, naver.productId),
+                color = Accent, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.naver_note), color = Muted, style = MaterialTheme.typography.bodySmall)
+        }
+    } else if (model.suggestedLink.isNotEmpty()) Text(stringResource(R.string.link_note), color = Muted)
     Row(Modifier.fillMaxWidth().background(Color(0xfff4f3ee), RoundedCornerShape(22.dp)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Thumbnail(photo, Modifier.size(94.dp))
@@ -151,6 +162,7 @@ internal fun PieceEditor(model: StudioModel) {
             else Text(stringResource(R.string.photo_hint), color = Muted, style = MaterialTheme.typography.bodySmall)
         }
     }
+    photo?.let { garment -> key(garment) { TryPhotoButton(garment) } }
     if (reading) LinearProgressIndicator(Modifier.fillMaxWidth())
     OutlinedTextField(name, { name = it.take(80) }, Modifier.fillMaxWidth().testTag("piece-name"),
         label = { Text(stringResource(R.string.name)) }, singleLine = true, shape = RoundedCornerShape(14.dp))
@@ -218,7 +230,7 @@ internal fun PieceEditor(model: StudioModel) {
         label = { Text(stringResource(R.string.item_link)) }, singleLine = true, shape = RoundedCornerShape(14.dp))
     if (error != 0) Text(stringResource(error), color = MaterialTheme.colorScheme.error)
     Primary(R.string.item_save, Modifier.testTag("piece-save"), click = {
-        val item = runCatching { Piece.create(name, category, color, owned, link, id, photo) }.getOrNull()
+        val item = runCatching { Piece.create(name, category, color, owned, naver?.url ?: link, id, photo) }.getOrNull()
         when {
             item == null -> error = R.string.fields_invalid
             model.pieces.value.any { item.duplicates(it) } -> duplicate = item

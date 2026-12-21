@@ -85,4 +85,17 @@
     <string name="photo_contrast">Try a closer photo with more contrast between the item and its background.</string>
     <string name="photo_multiple">Several shapes are visible. Try showing one item at a time.</string>
     <string name="photo_crop">Leave a little space around all four sides of the item.</string>
+    <string name="naver_source">Naver · %1$s · %2$s</string>
+    <string name="naver_note">From the shared link. Check the item name and add a clothing photo. Price and stock are unavailable.</string>
+    <string name="try_photo">Place on my photo</string>
+    <string name="photo_privacy">Choose a fully clothed photo. This second photo stays on this device and is discarded when you close the preview.</string>
+    <string name="photo_preview">2D photo preview</string>
+    <string name="photo_cut">Garment cutout on your photo</string>
+    <string name="photo_full">Clothing photo with its background</string>
+    <string name="photo_move">Drag, pinch or twist to place the item. This flat preview cannot predict fit.</string>
+    <string name="photo_fallback">Couldn’t separate the garment. Showing the full image. A plain background works best.</string>
+    <string name="photo_size">Size</string>
+    <string name="photo_reset">Reset</string>
+    <string name="photo_original">Show original photo</string>
+    <string name="photo_show">Show clothing</string>
 </resources>

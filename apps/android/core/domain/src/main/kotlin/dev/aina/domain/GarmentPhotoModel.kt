@@ -17,6 +17,19 @@ object GarmentPhotoModel {
         Category.ACCESSORY, null, Category.OUTER,
     )
 
+    /** Keep the original fabric colors and discard the surrounding backdrop. */
+    fun cutout(pixels: IntArray, width: Int, height: Int): IntArray? {
+        require(width in 1..320 && height in 1..320 && pixels.size == width * height)
+        if (minOf(width, height) < 8) return null
+        val mask = foreground(pixels, width, height) ?: return null
+        val count = mask.count { it }
+        if (count < maxOf(32, pixels.size / 24) || count > pixels.size * .86) return null
+        val item = isolate(mask, width, count) ?: return null
+        val result = IntArray(pixels.size)
+        for (i in item) result[i] = pixels[i] or 0xff000000.toInt()
+        return result
+    }
+
     fun analyze(pixels: IntArray, width: Int, height: Int): PhotoHints {
         require(width in 1..64 && height in 1..64 && pixels.size == width * height)
         if (minOf(width, height) < 8) return PhotoHints(issue = PhotoIssue.CROPPED)
@@ -190,6 +203,13 @@ object GarmentPhotoModel {
         val colors = IntArray(item.size) { pixels[item[it]] }
         val center = median(colors)
         if (colors.count { GarmentHints.distance(it, center) <= 7 * 45 * 45 } < colors.size * .55) return null
-        return Shade.entries.minBy { GarmentHints.distance(it.rgb, center) }
+        // Channel differences are less sensitive to an overall lighting change.
+        // Keep the original lightness term so charcoal and grey remain distinct.
+        return Shade.entries.minBy { swatch ->
+            val r = (swatch.rgb shr 16 and 255) - (center shr 16 and 255)
+            val g = (swatch.rgb shr 8 and 255) - (center shr 8 and 255)
+            val b = (swatch.rgb and 255) - (center and 255)
+            GarmentHints.distance(swatch.rgb, center) + (r-g)*(r-g) + (g-b)*(g-b) + (r-b)*(r-b)
+        }
     }
 }
