@@ -49,7 +49,7 @@ Tap the hanger to [open the wardrobe](../../docs/delivery/preview/wardrobe.png).
 
 Share a direct product link from a Naver Smart Store or Brand Store to Aina.
 The editor displays the store ID and product number. If the sender includes a
-title in the share subject or before the URL, Aina fills an editable name. Check
+title in the share subject or on either side of the URL, Aina fills an editable name. Conflicting text without a clear subject leaves the name blank. Check
 it before saving. A URL by itself has no item name. Short links stay manual.
 Aina never contacts Naver, pulls photos, verifies the seller or checks stock.
 

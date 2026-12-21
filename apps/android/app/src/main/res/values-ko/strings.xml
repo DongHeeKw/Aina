@@ -76,7 +76,7 @@
     <string name="local_hint">태그를 눌러 적용하세요. 기기 안에서만 분석해요.</string>
     <string name="studio_looks">스튜디오 코디</string>
     <string name="closet_count">보유 %1$d개   ·   위시리스트 %2$d개   ·   코디 %3$d개</string>
-    <string name="shade_names">블랙|차콜|그레이|화이트|아이보리|베이지|브라운|네이비|블루|하늘색|세이지|그린|올리브|청록|레드|버건디|핑크|퍼플|옐로우|오렌지</string>
+    <string name="shade_names">@string/shade_names_ko</string>
     <string name="photo_hint">단색 배경에 옷 하나가 온전히 보이는 사진을 선택하면 종류와 색상을 추천해요.</string>
     <string name="photo_suggestions">사진으로 찾은 태그</string>
     <string name="combined_suggestions">이름과 사진으로 찾은 태그</string>

@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
+import androidx.core.graphics.scale
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -95,7 +96,7 @@ private fun suggestPhoto(bytes: ByteArray): PhotoHints? {
         val width = (image.width * 64 / scale).coerceAtLeast(1)
         val height = (image.height * 64 / scale).coerceAtLeast(1)
         val pixels = IntArray(width * height)
-        val small = Bitmap.createScaledBitmap(image, width, height, true)
+        val small = image.scale(width, height, true)
         try {
             small.getPixels(pixels, 0, width, 0, 0, width, height)
         } finally {

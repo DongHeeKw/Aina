@@ -9,6 +9,28 @@ private val hosts = setOf("smartstore.naver.com", "m.smartstore.naver.com", "bra
 private val product = Regex("/([A-Za-z0-9_-]{1,80})/products/([0-9]{1,20})/?")
 private val attribution = setOf("napm", "site_preference", "nt_source", "nt_medium", "nt_detail", "nt_keyword")
 
+private val genericTitles = setOf("네이버 쇼핑", "네이버쇼핑", "네이버 스마트스토어", "naver", "share")
+
+private fun titleCandidate(input: String): String? {
+    val text = input.trim().removePrefix("[네이버쇼핑]").trim()
+    return text.takeIf {
+        it.length in 2..80 && it.lowercase() !in genericTitles &&
+            "://" !in it && !it.startsWith("www.", ignoreCase = true) &&
+            it.none { ch -> ch.isISOControl() || ch.category == CharCategory.FORMAT }
+    }
+}
+
+private fun sharedTitle(text: String, subject: String?): String {
+    subject?.takeIf { it.length <= 256 }?.let(::titleCandidate)?.let { return it }
+    // Remove only the already validated URL. Do not accidentally combine two
+    // different titles or copy tracking data into the editable title.
+    return sharedLinkPattern.replaceFirst(text, "\n").lineSequence()
+        .mapNotNull(::titleCandidate)
+        .distinct()
+        .singleOrNull()
+        .orEmpty()
+}
+
 fun shoppingShare(text: String?, subject: String? = null): ShoppingShare? {
     val normalized = normalize(text) ?: return null
     val uri = URI(normalized)
@@ -18,11 +40,6 @@ fun shoppingShare(text: String?, subject: String? = null): ShoppingShare? {
         .filter { it.isNotEmpty() && it.substringBefore('=').lowercase() !in attribution }
         .joinToString("&")
     val url = normalized.substringBefore('?') + if (options.isEmpty()) "" else "?$options"
-    val adjacent = text.orEmpty().take(text.orEmpty().indexOf("https://", ignoreCase = true).coerceAtLeast(0)).trim()
-    val title = listOfNotNull(subject?.take(256), adjacent).asSequence()
-        .map { it.trim().removePrefix("[네이버쇼핑]").trim() }
-        .firstOrNull { it.length in 2..80 && it.none(Char::isISOControl) && "://" !in it &&
-            it !in listOf("네이버 쇼핑", "네이버쇼핑", "네이버 스마트스토어", "NAVER", "Share") }
-        .orEmpty()
+    val title = sharedTitle(text.orEmpty(), subject)
     return ShoppingShare(url, match.groupValues[1], match.groupValues[2], title)
 }

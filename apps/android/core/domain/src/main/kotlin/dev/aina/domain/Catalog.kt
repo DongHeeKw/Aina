@@ -19,12 +19,12 @@ sealed interface Import {
     data object Unsupported : Import
 }
 
-private val link = Regex("""(?i)(?<![\w+.-])[a-z][a-z\d+.-]*://[^\s<>]+""")
+internal val sharedLinkPattern = Regex("""(?i)(?<![\w+.-])[a-z][a-z\d+.-]*://[^\s<>]+""")
 private val tracking = setOf("utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid")
 
 fun normalize(input: String?): String? {
     if (input == null || input.length > 4096) return null
-    val token = link.findAll(input).singleOrNull()?.value ?: return null
+    val token = sharedLinkPattern.findAll(input).singleOrNull()?.value ?: return null
     val uri = runCatching { URI(token) }.getOrNull() ?: return null
     if (!uri.scheme.equals("https", true) || uri.userInfo != null || uri.host == null ||
         uri.port !in listOf(-1, 443) || uri.rawAuthority.endsWith(":")) return null

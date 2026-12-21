@@ -76,7 +76,10 @@
     <string name="local_hint">Tap a tag to apply it. Suggestions are made on this device.</string>
     <string name="studio_looks">Studio looks</string>
     <string name="closet_count">Owned %1$d   ·   Wishlist %2$d   ·   Outfits %3$d</string>
-    <string name="shade_names">Black|Charcoal|Grey|White|Ivory|Beige|Brown|Navy|Blue|Sky blue|Sage|Green|Olive|Teal|Red|Burgundy|Pink|Purple|Yellow|Orange</string>
+    <!-- Both vocabularies are needed to read tags saved before a language change. -->
+    <string name="shade_names_en" translatable="false">Black|Charcoal|Grey|White|Ivory|Beige|Brown|Navy|Blue|Sky blue|Sage|Green|Olive|Teal|Red|Burgundy|Pink|Purple|Yellow|Orange</string>
+    <string name="shade_names_ko" translatable="false">블랙|차콜|그레이|화이트|아이보리|베이지|브라운|네이비|블루|하늘색|세이지|그린|올리브|청록|레드|버건디|핑크|퍼플|옐로우|오렌지</string>
+    <string name="shade_names">@string/shade_names_en</string>
     <string name="photo_hint">Choose one item on a plain background for category and color suggestions.</string>
     <string name="photo_suggestions">From your photo</string>
     <string name="combined_suggestions">From the name and photo</string>

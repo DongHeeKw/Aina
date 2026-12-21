@@ -129,13 +129,12 @@ private fun ReviewPanel(model: StudioModel, shirt: Shirt, stored: Boolean) {
 private fun WardrobePanel(model: StudioModel, saved: List<String>) {
     val context = LocalContext.current
     val pieces by model.pieces.collectAsStateWithLifecycle()
-    val shadeNames = remember(context) {
+    val english = stringResource(R.string.shade_names_en)
+    val korean = stringResource(R.string.shade_names_ko)
+    val shadeNames = remember(english, korean) {
         buildMap {
-            for (locale in listOf(Locale.ENGLISH, Locale.KOREAN)) {
-                val config = android.content.res.Configuration(context.resources.configuration)
-                config.setLocale(locale)
-                val names = context.createConfigurationContext(config).getString(R.string.shade_names).split('|')
-                names.zip(Shade.entries).forEach { (label, hue) -> put(label.lowercase(), hue) }
+            for (names in listOf(english, korean)) {
+                names.split('|').zip(Shade.entries).forEach { (label, hue) -> put(label.lowercase(), hue) }
             }
         }
     }

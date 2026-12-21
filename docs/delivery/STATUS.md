@@ -18,6 +18,19 @@ For current work, see the [agent handoff](agent-handoff.md). The 2026-12-13 base
 ## Next work
 Finish the P0 gaps recorded below, then repeat the offline flow and profile rendering on a physical device.
 
+## 2026-12-22 · A01–A03 · Shared titles and language changes
+
+Two initial tests failed when Naver titles followed the URL or the surrounding
+text disagreed. The parser now respects an explicit subject, accepts one
+distinct title before or after the link and leaves conflicting titles blank.
+The first GitHub build and local lint also found a Compose configuration read
+in the wardrobe. Both saved color vocabularies are now packaged directly so
+a language change does not depend on a second configuration context.
+
+From `apps/android`, `./gradlew :core:domain:test :engine:rendering:testDebugUnitTest :app:assembleDebug :app:lintDebug :app:assembleDebugAndroidTest --offline`
+passed 17 domain tests and two rendering tests. Lint reported no issues.
+Both APKs assembled. Physical-device evidence and G0 remain open.
+
 ## 2026-12-21 · Android 1.6-local · G0 BLOCKED
 
 In the Aina_Preview Android emulator, sent a plain Android text share for
