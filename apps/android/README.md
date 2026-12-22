@@ -1,4 +1,4 @@
-# Aina 1.6 local preview
+# Aina 1.7 local preview
 
 ## Suggest tags from a photo
 
@@ -47,11 +47,12 @@ Tap the hanger to [open the wardrobe](../../docs/delivery/preview/wardrobe.png).
 
 ## Use a Naver link and a photo of your own
 
-Share a direct product link from a Naver Smart Store or Brand Store to Aina.
-The editor displays the store ID and product number. If the sender includes a
+Share a direct MUSINSA, Naver Smart Store or Brand Store product link to Aina.
+For MUSINSA use a /products/ link. Try the [real shirt and jeans links](../../docs/delivery/musinsa-comparison.md#real-product-checks).
+The editor displays the marketplace, product number and Naver store ID when available. If the sender includes a
 title in the share subject or on either side of the URL, Aina fills an editable name. Conflicting text without a clear subject leaves the name blank. Check
 it before saving. A URL by itself has no item name. Short links stay manual.
-Aina never contacts Naver, pulls photos, verifies the seller or checks stock.
+Aina never contacts the store, pulls photos, verifies the seller or checks stock.
 
 1. In **Add item**, use **Choose photo** for a photo you have permission to
    use of the clothing by itself against a plain background. This is the
@@ -59,7 +60,9 @@ Aina never contacts Naver, pulls photos, verifies the seller or checks stock.
 2. Tap **Place on my photo** and choose a second, fully clothed reference
    photo. It stays in this preview. Closing or backgrounding the preview
    discards the reference. It never enters wardrobe storage or export.
-3. Drag, pinch or rotate the garment. Use **Size**, **Reset** and **Show original
+3. Drag, pinch or rotate the garment. With a cutout, choose **Align corners**,
+   drag the four dots to adjust the angle and width, then choose **Done**.
+   Use **Size**, **Reset** and **Show original
    photo** to compare. If the background cannot be separated, the editor
    shows the full garment image and a notice.
 

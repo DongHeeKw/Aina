@@ -1,6 +1,6 @@
 # Aina agent handoff
 
-Updated 2026-12-22 · Android 1.6-local · Baseline commit `07ecf06`
+Updated 2026-12-23 · Android 1.7-local · Baseline commit `07ecf06`
 
 **The most important gap is fidelity.** Aina can place a garment image over
 a separate photo. The user positions it manually. A real product link cannot
@@ -10,6 +10,11 @@ bundled sample outfits. A color change affects the sample material only.
 Start from the [status log](STATUS.md), [phase plan](PHASE_PLAN.md) and
 [traceability table](TRACEABILITY.md). **G0 remains blocked.** The local
 experiments below do not close the physical-device, asset or merchant gates.
+
+See the [MUSINSA comparison](musinsa-comparison.md) for the two public
+listings, verified features, conflicting reports and a head-to-head plan.
+Direct MUSINSA product links now work locally. Four-corner alignment changes
+only the garment layer. A merchant feed and realistic drape remain open.
 
 ## What the evidence supports
 
