@@ -16,6 +16,35 @@ class GarmentHintsTest {
         assertNull(GarmentHints.category(""))
     }
 
+    @Test fun aFabricIsNotAGarmentCategory() {
+        assertEquals(Category.OUTER, GarmentHints.category("빈티지 데님 재킷"))
+        assertEquals(Category.TOP, GarmentHints.category("데님 셔츠"))
+        assertEquals(Category.BOTTOM, GarmentHints.category("데님 스커트"))
+        assertNull(GarmentHints.category("라이트 데님"))
+        assertNull(GarmentHints.category("데님 재킷 팬츠 세트"))
+    }
+
+    @Test fun koreanCompoundNamesKeepZipNecksAndCapsDistinct() {
+        assertEquals(Category.ACCESSORY, GarmentHints.category("코튼 볼캡"))
+        assertEquals(Category.OUTER, GarmentHints.category("플리스 후디드 집업"))
+        assertEquals(Category.OUTER, GarmentHints.category("기모 후드집업"))
+        assertEquals(Category.TOP, GarmentHints.category("하프 집업 니트"))
+        assertNull(GarmentHints.category("집업"))
+        assertNull(GarmentHints.category("후드 집업 + 볼캡"))
+        assertNull(GarmentHints.category("클래식 881 BLK"))
+    }
+
+    @Test fun categoryUsesGarmentNamesAcrossSpacingAndSpellingVariants() {
+        for (title in listOf("리넨 카디건", "면 가디건", "Cotton cardigan")) {
+            assertEquals(Category.OUTER, GarmentHints.category(title))
+        }
+        assertEquals(Category.TOP, GarmentHints.category("운동용 슬리브리스"))
+        assertEquals(Category.ACCESSORY, GarmentHints.category("캔버스 토트 백"))
+        assertEquals(Category.ACCESSORY, GarmentHints.category("리넨 토트백"))
+        assertNull(GarmentHints.category("백"))
+        assertNull(GarmentHints.category("슬리브리스 드레스"))
+    }
+
     @Test fun colorLearnsFromTheCenterWithoutCallingTheBackdropTheGarment() {
         val navy = 0x203059
         val sample = IntArray(32 * 32) { if (it % 32 in 9..22 && it / 32 in 5..26) navy else 0xf3f4f1 }

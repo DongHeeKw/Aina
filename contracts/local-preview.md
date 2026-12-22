@@ -60,3 +60,14 @@ garment image when replacing or removing the selection or leaving the
 editor. Never include it in saved state, local storage or exports. The
 wardrobe continues to save only a JPEG thumbnail up to 320 pixels and
 128 KiB. Reopened items can use that thumbnail or a fresh selection.
+
+A garment material such as denim cannot establish a category by itself.
+Use the garment noun for denim shirts, jackets or trousers. Recognize
+Korean baseball-cap and hooded zip-up names, while keeping a half-zip knit
+distinct from outerwear. Leave model-only and mixed-category titles open
+for manual selection. Never infer category from a merchant or product ID.
+
+Treat cardigans as outerwear for new suggestions, consistent with MUSINSA's
+outerwear grouping. The user can classify them differently. Do not migrate
+saved categories. Recognize a named Korean tote bag across spacing variants.
+The single syllable 백 is insufficient on its own.

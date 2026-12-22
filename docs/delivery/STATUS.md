@@ -56,6 +56,18 @@ The corner outside the garment was transparent. The reopened cutout was at
 most 320 pixels wide. The foreground mask still comes from the thumbnail.
 This check cannot establish real fabric quality, sleeve placement or fit.
 
+### Public title check
+
+The [listing review](musinsa-comparison.md#category-check-on-16-more-public-listings)
+records 16 additional public titles and all abstentions. From `apps/android`,
+`./gradlew :core:domain:test --tests '*GarmentHintsTest' --offline` failed
+two new cases for material and compound names, then one new case for garment
+terms and spacing in a second round. After both changes,
+`./gradlew :core:domain:test :core:domain:jar --offline` passed 24 tests.
+A local rerun against the two development groups matched 14 listings and
+left two unclassified. This revises the title vocabulary and text processing.
+The photo model weights did not change.
+
 ## 2026-12-22 · A01–A03 · Shared titles and language changes
 
 Two initial tests failed when Naver titles followed the URL or the surrounding

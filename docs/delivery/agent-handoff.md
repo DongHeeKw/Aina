@@ -11,8 +11,10 @@ Start from the [status log](STATUS.md), [phase plan](PHASE_PLAN.md) and
 [traceability table](TRACEABILITY.md). **G0 remains blocked.** The local
 experiments below do not close the physical-device, asset or merchant gates.
 
-See the [MUSINSA comparison](musinsa-comparison.md) for the two public
-listings, verified features, conflicting reports and a head-to-head plan.
+See the [MUSINSA comparison](musinsa-comparison.md) for the two import
+examples, 16 further title checks, verified features and a head-to-head plan.
+Model-only shoe and backpack names still need a manual category. All 16
+titles were used in development. Evaluate fresh brands before claiming accuracy.
 Direct MUSINSA product links now work locally. Four-corner alignment changes
 only the garment layer. A fresh selection keeps garment detail up to
 1280 px while editing. Reopened items have only the 320 px thumbnail.
