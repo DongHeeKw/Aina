@@ -27,3 +27,21 @@ before and after the single product URL. Ignore known app labels, empty
 lines, web addresses and control characters. Accept one distinct candidate
 of up to 80 characters. If two lines disagree, leave the editable title
 empty. Never derive a title from the seller slug, product number or query.
+
+## MUSINSA shares and local perspective adjustment
+
+Recognize HTTPS product paths on musinsa.com, www.musinsa.com and
+m.musinsa.com with one positive numeric ID. Accept /products/ID and the
+older /app/goods/ID. Keep the selected options, strip known campaign
+fields and show the canonical www.musinsa.com/products/ID link for review.
+A direct link identifies the marketplace and product number only. A generic
+marketplace label or browser suffix carries no item information. A sender
+may supply a title. Preserve the editable product and color wording.
+Do not follow redirects, fetch images or claim a verified catalog connection.
+
+For an isolated clothing layer trim transparent padding. Allow the user
+to align four corners manually on a temporary photo. Keep corners in
+clockwise screen order and reject collapsed, folded or nonfinite shapes.
+Map only the clothing image. The original photo and wardrobe thumbnail
+stay unchanged. Reset clears adjustments and comparison hides all guides.
+The result is a flat perspective preview with no sizing or fit inference.

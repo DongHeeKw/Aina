@@ -50,7 +50,12 @@ fun Studio(model: StudioModel) {
     MaterialTheme(colorScheme = lightColorScheme(primary = Accent, surface = Paper, onSurface = Ink,
         secondaryContainer = Color(0xffe1eadb), onSecondaryContainer = Color(0xff263525),
         outline = Color(0xff787d74), onSurfaceVariant = Muted)) {
+        // A cold share opens directly in review. Avoid starting a hidden
+        // GL engine until the studio is shown. Keep it alive for warm shares.
+        var studioStarted by remember { mutableStateOf(false) }
         BoxWithConstraints(Modifier.fillMaxSize().background(Paper)) {
+            if (!studioStarted && model.panel != null) return@BoxWithConstraints
+            SideEffect { studioStarted = true }
             val landscape = maxWidth > maxHeight
             val stage = Modifier.background(
                 Brush.linearGradient(listOf(Color(0xffece8df), Color(0xfff7f5f0), Color(0xffdfdcd3)))

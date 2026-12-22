@@ -89,7 +89,10 @@ fun Dialogs(model: StudioModel, saved: List<String>) {
 private fun LinkPanel(model: StudioModel) {
     var value by remember { mutableStateOf("") }
     OutlinedTextField(value, { value = it.take(4097) }, modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text("https://demo.aina.invalid/…") }, singleLine = true,
+        label = { Text(stringResource(R.string.paste_product)) },
+        placeholder = { Text("https://www.musinsa.com/products/…") },
+        supportingText = { Text(stringResource(R.string.link_help)) },
+        maxLines = 4,
         isError = model.message != 0)
     if (model.message != 0) Text(stringResource(model.message), color = MaterialTheme.colorScheme.error)
     Primary(R.string.open, click = { model.review(value) })

@@ -35,6 +35,7 @@ import dev.aina.domain.GarmentPhotoModel
 import dev.aina.domain.PhotoHints
 import dev.aina.domain.PhotoIssue
 import dev.aina.domain.Piece
+import dev.aina.domain.Market
 import dev.aina.domain.shoppingShare
 import java.io.ByteArrayOutputStream
 import java.util.UUID
@@ -143,12 +144,16 @@ internal fun PieceEditor(model: StudioModel) {
             reading = false
         }
     }
-    val naver = remember(link) { shoppingShare(link) }
-    if (naver != null) {
+    val product = remember(link) { shoppingShare(link) }
+    if (product != null) {
         Column(Modifier.fillMaxWidth().background(Color(0xffeaf0e4), RoundedCornerShape(16.dp)).padding(14.dp)) {
-            Text(stringResource(R.string.naver_source, naver.store, naver.productId),
+            val source = when (product.market) {
+                Market.NAVER -> stringResource(R.string.naver_source, product.store, product.productId)
+                Market.MUSINSA -> stringResource(R.string.musinsa_source, product.productId)
+            }
+            Text(source, modifier = Modifier.testTag("product-source"),
                 color = Accent, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.naver_note), color = Muted, style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.share_note), color = Muted, style = MaterialTheme.typography.bodySmall)
         }
     } else if (model.suggestedLink.isNotEmpty()) Text(stringResource(R.string.link_note), color = Muted)
     Row(Modifier.fillMaxWidth().background(Color(0xfff4f3ee), RoundedCornerShape(22.dp)).padding(12.dp),
@@ -231,7 +236,7 @@ internal fun PieceEditor(model: StudioModel) {
         label = { Text(stringResource(R.string.item_link)) }, singleLine = true, shape = RoundedCornerShape(14.dp))
     if (error != 0) Text(stringResource(error), color = MaterialTheme.colorScheme.error)
     Primary(R.string.item_save, Modifier.testTag("piece-save"), click = {
-        val item = runCatching { Piece.create(name, category, color, owned, naver?.url ?: link, id, photo) }.getOrNull()
+        val item = runCatching { Piece.create(name, category, color, owned, product?.url ?: link, id, photo) }.getOrNull()
         when {
             item == null -> error = R.string.fields_invalid
             model.pieces.value.any { item.duplicates(it) } -> duplicate = item

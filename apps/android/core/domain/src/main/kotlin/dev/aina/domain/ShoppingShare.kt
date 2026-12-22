@@ -2,17 +2,22 @@ package dev.aina.domain
 
 import java.net.URI
 
-/** Sender text and URL metadata only. No requests to the merchant. */
-data class ShoppingShare(val url: String, val store: String, val productId: String, val title: String)
+enum class Market { NAVER, MUSINSA }
 
-private val hosts = setOf("smartstore.naver.com", "m.smartstore.naver.com", "brand.naver.com", "m.brand.naver.com")
-private val product = Regex("/([A-Za-z0-9_-]{1,80})/products/([0-9]{1,20})/?")
+/** Sender text and URL metadata only. No requests to the merchant. */
+data class ShoppingShare(val url: String, val store: String, val productId: String, val title: String, val market: Market)
+
+private val musinsaHosts = setOf("musinsa.com", "www.musinsa.com", "m.musinsa.com")
+private val musinsaProduct = Regex("/(?:products|app/goods)/([1-9][0-9]{0,19})/?")
+private val naverHosts = setOf("smartstore.naver.com", "m.smartstore.naver.com", "brand.naver.com", "m.brand.naver.com")
+private val naverProduct = Regex("/([A-Za-z0-9_-]{1,80})/products/([0-9]{1,20})/?")
 private val attribution = setOf("napm", "site_preference", "nt_source", "nt_medium", "nt_detail", "nt_keyword")
 
-private val genericTitles = setOf("네이버 쇼핑", "네이버쇼핑", "네이버 스마트스토어", "naver", "share")
+private val genericTitles = setOf("네이버 쇼핑", "네이버쇼핑", "네이버 스마트스토어", "naver", "share", "무신사", "musinsa")
 
 private fun titleCandidate(input: String): String? {
-    val text = input.trim().removePrefix("[네이버쇼핑]").trim()
+    val text = input.trim().removePrefix("[네이버쇼핑]").removePrefix("[무신사]").removePrefix("[MUSINSA]")
+        .removeSuffix(" - 사이즈 & 후기 | 무신사").trim()
     return text.takeIf {
         it.length in 2..80 && it.lowercase() !in genericTitles &&
             "://" !in it && !it.startsWith("www.", ignoreCase = true) &&
@@ -34,12 +39,21 @@ private fun sharedTitle(text: String, subject: String?): String {
 fun shoppingShare(text: String?, subject: String? = null): ShoppingShare? {
     val normalized = normalize(text) ?: return null
     val uri = URI(normalized)
-    if (uri.host !in hosts) return null
-    val match = product.matchEntire(uri.rawPath) ?: return null
+    val market = when (uri.host) {
+        in musinsaHosts -> Market.MUSINSA
+        in naverHosts -> Market.NAVER
+        else -> return null
+    }
+    val discard = if (market == Market.MUSINSA) setOf("source") else attribution
     val options = uri.rawQuery.orEmpty().split('&')
-        .filter { it.isNotEmpty() && it.substringBefore('=').lowercase() !in attribution }
+        .filter { it.isNotEmpty() && it.substringBefore('=').lowercase() !in discard }
         .joinToString("&")
-    val url = normalized.substringBefore('?') + if (options.isEmpty()) "" else "?$options"
+    val suffix = if (options.isEmpty()) "" else "?$options"
     val title = sharedTitle(text.orEmpty(), subject)
-    return ShoppingShare(url, match.groupValues[1], match.groupValues[2], title)
+    if (market == Market.MUSINSA) {
+        val id = musinsaProduct.matchEntire(uri.rawPath)?.groupValues?.get(1) ?: return null
+        return ShoppingShare("https://www.musinsa.com/products/$id$suffix", "MUSINSA", id, title, market)
+    }
+    val match = naverProduct.matchEntire(uri.rawPath) ?: return null
+    return ShoppingShare(normalized.substringBefore('?') + suffix, match.groupValues[1], match.groupValues[2], title, market)
 }

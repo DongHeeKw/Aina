@@ -2,12 +2,15 @@ package dev.aina.app
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.graphics.Paint
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,7 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
@@ -34,9 +40,13 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.lifecycle.compose.LifecycleStartEffect
 import dev.aina.domain.GarmentPhotoModel
+import dev.aina.domain.LayerQuad
+import dev.aina.domain.visibleBounds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 private class PreviewLayers(val base: ImageBitmap, val garment: ImageBitmap, val separated: Boolean)
 
@@ -48,7 +58,9 @@ private fun garmentLayer(photo: Bitmap, bytes: ByteArray): PreviewLayers {
     item.getPixels(pixels, 0, w, 0, 0, w, h)
     val foreground = GarmentPhotoModel.cutout(pixels, w, h)
     val layer = if (foreground == null) item else {
-        val cut = Bitmap.createBitmap(foreground, w, h, Bitmap.Config.ARGB_8888)
+        val crop = requireNotNull(visibleBounds(foreground, w, h))
+        val cut = Bitmap.createBitmap(foreground, crop.y * w + crop.x, w,
+            crop.width, crop.height, Bitmap.Config.ARGB_8888)
         item.recycle()
         cut
     }
@@ -100,6 +112,39 @@ internal fun TryPhotoButton(garment: ByteArray) {
     }
 }
 
+private class Placement(
+    width: Float, height: Float, base: ImageBitmap, layer: ImageBitmap,
+    center: Offset, scale: Float, angle: Float,
+) {
+    private val fit = minOf(width / base.width, height / base.height)
+    val w = base.width * fit
+    val h = base.height * fit
+    val x = (width - w) / 2
+    val y = (height - h) / 2
+    val pivot = Offset(x + center.x * w, y + center.y * h)
+    private val factor = scale * minOf(w, h) / maxOf(layer.width, layer.height)
+    private val dw = layer.width * factor
+    private val dh = layer.height * factor
+    private val radians = Math.toRadians(angle.toDouble())
+    private val c = cos(radians).toFloat()
+    private val s = sin(radians).toFloat()
+
+    fun corners(quad: LayerQuad) = quad.points.map {
+        pivot + Offset((it.x - .5f) * dw, (it.y - .5f) * dh)
+    }
+
+    fun unrotate(point: Offset): Offset {
+        val delta = point - pivot
+        return pivot + Offset(c * delta.x + s * delta.y, -s * delta.x + c * delta.y)
+    }
+
+    fun drag(quad: LayerQuad, index: Int, delta: Offset): LayerQuad {
+        val p = quad.points[index]
+        return quad.move(index, p.x + (c * delta.x + s * delta.y) / dw,
+            p.y + (c * delta.y - s * delta.x) / dh)
+    }
+}
+
 @Composable
 private fun ColumnScope.PhotoCanvas(layers: PreviewLayers) {
     var center by remember { mutableStateOf(Offset(.5f, .45f)) }
@@ -108,11 +153,38 @@ private fun ColumnScope.PhotoCanvas(layers: PreviewLayers) {
     var visible by remember { mutableStateOf(true) }
     val base = layers.base
     val layer = layers.garment
+    var quad by remember { mutableStateOf(LayerQuad()) }
+    var editing by remember { mutableStateOf(false) }
+    val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG) }
+    val matrix = remember { Matrix() }
+    val source = remember(layer) {
+        val w = layer.width.toFloat()
+        val h = layer.height.toFloat()
+        floatArrayOf(0f, 0f, w, 0f, w, h, 0f, h)
+    }
     val description = stringResource(if (layers.separated) R.string.photo_cut else R.string.photo_full)
     Canvas(Modifier.fillMaxWidth().weight(1f).background(Paper, RoundedCornerShape(16.dp))
         .testTag("photo-canvas").semantics { contentDescription = description }
-        .pointerInput(base, visible) {
-            if (visible) detectTransformGestures { _, pan, zoom, rotation ->
+        .pointerInput(base, visible, editing) {
+            if (!visible) return@pointerInput
+            if (editing) {
+                var active = -1
+                val placement = Placement(size.width.toFloat(), size.height.toFloat(), base, layer, center, scale, angle)
+                detectDragGestures(
+                    onDragStart = { touch ->
+                        val corners = placement.corners(quad)
+                        val point = placement.unrotate(touch)
+                        val nearest = corners.indices.minBy { (point - corners[it]).getDistance() }
+                        active = if ((point - corners[nearest]).getDistance() <= 36.dp.toPx()) nearest else -1
+                    },
+                    onDrag = { change, delta ->
+                        if (active >= 0) {
+                            change.consume()
+                            quad = placement.drag(quad, active, delta)
+                        }
+                    },
+                )
+            } else detectTransformGestures { _, pan, zoom, rotation ->
                 val fit = minOf(size.width.toFloat() / base.width, size.height.toFloat() / base.height)
                 center = Offset((center.x + pan.x / (base.width * fit)).coerceIn(0f, 1f),
                     (center.y + pan.y / (base.height * fit)).coerceIn(0f, 1f))
@@ -120,37 +192,58 @@ private fun ColumnScope.PhotoCanvas(layers: PreviewLayers) {
                 angle = (angle + rotation).coerceIn(-90f, 90f)
             }
         }) {
-        val fit = minOf(size.width / base.width, size.height / base.height)
-        val w = base.width * fit
-        val h = base.height * fit
-        val x = (size.width - w) / 2
-        val y = (size.height - h) / 2
-        drawImage(base, dstOffset = IntOffset(x.roundToInt(), y.roundToInt()),
-            dstSize = IntSize(w.roundToInt(), h.roundToInt()))
+        val frame = Placement(size.width, size.height, base, layer, center, scale, angle)
+        drawImage(base, dstOffset = IntOffset(frame.x.roundToInt(), frame.y.roundToInt()),
+            dstSize = IntSize(frame.w.roundToInt(), frame.h.roundToInt()))
         if (visible) {
-            val position = Offset(x + center.x * w, y + center.y * h)
-            val factor = scale * minOf(w, h) / maxOf(layer.width, layer.height)
-            val dw = (layer.width * factor).roundToInt().coerceAtLeast(1)
-            val dh = (layer.height * factor).roundToInt().coerceAtLeast(1)
-            clipRect(x, y, x + w, y + h) {
-                rotate(angle, position) {
-                    drawImage(layer, dstOffset = IntOffset(position.x.roundToInt() - dw/2, position.y.roundToInt() - dh/2),
-                        dstSize = IntSize(dw, dh))
+            val points = frame.corners(quad)
+            val target = FloatArray(8) { i -> if (i % 2 == 0) points[i / 2].x else points[i / 2].y }
+            if (matrix.setPolyToPoly(source, 0, target, 0, 4)) {
+                clipRect(frame.x, frame.y, frame.x + frame.w, frame.y + frame.h) {
+                    rotate(angle, frame.pivot) {
+                        drawIntoCanvas { it.nativeCanvas.drawBitmap(layer.asAndroidBitmap(), matrix, paint) }
+                    }
+                }
+            }
+            if (editing) rotate(angle, frame.pivot) {
+                points.forEachIndexed { i, point ->
+                    drawLine(Paper, point, points[(i + 1) % 4], 1.5.dp.toPx())
+                }
+                for (point in points) {
+                    drawCircle(Paper, 10.dp.toPx(), point)
+                    drawCircle(Accent, 7.dp.toPx(), point)
                 }
             }
         }
     }
-    Text(stringResource(if (layers.separated) R.string.photo_move else R.string.photo_fallback),
-        color = Muted, style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(when {
+        editing && visible -> R.string.photo_guide
+        layers.separated -> R.string.photo_move
+        else -> R.string.photo_fallback
+    }), color = Muted, style = MaterialTheme.typography.bodySmall)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.photo_size), style = MaterialTheme.typography.labelLarge)
-        Slider(scale, { scale = it }, Modifier.weight(1f).padding(horizontal = 12.dp), enabled = visible,
+        Slider(scale, { scale = it }, Modifier.weight(1f).padding(horizontal = 12.dp), enabled = visible && !editing,
             valueRange = .08f..1.6f)
-        TextButton({ scale = .56f; angle = 0f; center = Offset(.5f, .45f); visible = true }) {
+        TextButton({
+            scale = .56f
+            angle = 0f
+            center = Offset(.5f, .45f)
+            visible = true
+            editing = false
+            quad = LayerQuad()
+        }) {
             Text(stringResource(R.string.photo_reset))
         }
     }
-    OutlinedButton({ visible = !visible }, Modifier.fillMaxWidth().testTag("photo-compare")) {
-        Text(stringResource(if (visible) R.string.photo_original else R.string.photo_show))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (layers.separated) {
+            FilledTonalButton({ editing = !editing }, Modifier.weight(1f).testTag("photo-align"), enabled = visible) {
+                Text(stringResource(if (editing) R.string.photo_done else R.string.photo_align))
+            }
+        }
+        OutlinedButton({ visible = !visible }, Modifier.weight(1f).testTag("photo-compare")) {
+            Text(stringResource(if (visible) R.string.photo_original else R.string.photo_show))
+        }
     }
 }

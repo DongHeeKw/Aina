@@ -19,6 +19,8 @@
     <string name="open">Review item</string>
     <string name="review">Product preview</string>
     <string name="demo">Demo collection</string>
+    <string name="paste_product">Product link</string>
+    <string name="link_help">Paste one direct MUSINSA or Naver link. Include the item name above or below it to keep the title.</string>
     <string name="sample">Try a sample link</string>
     <string name="invalid">Enter one valid HTTPS link.</string>
     <string name="origin">Sample price · Stock unknown</string>
@@ -89,7 +91,8 @@
     <string name="photo_multiple">Several shapes are visible. Try showing one item at a time.</string>
     <string name="photo_crop">Leave a little space around all four sides of the item.</string>
     <string name="naver_source">Naver · %1$s · %2$s</string>
-    <string name="naver_note">From the shared link. Check the item name and add a clothing photo. Price and stock are unavailable.</string>
+    <string name="musinsa_source">MUSINSA · Product %1$s</string>
+    <string name="share_note">From the shared link. Check the item name and add a clothing photo. Price and stock are unavailable.</string>
     <string name="try_photo">Place on my photo</string>
     <string name="photo_privacy">Choose a fully clothed photo. This second photo stays on this device and is discarded when you close the preview.</string>
     <string name="photo_preview">2D photo preview</string>
@@ -97,6 +100,9 @@
     <string name="photo_full">Clothing photo with its background</string>
     <string name="photo_move">Drag, pinch or twist to place the item. This flat preview cannot predict fit.</string>
     <string name="photo_fallback">Couldn’t separate the garment. Showing the full image. A plain background works best.</string>
+    <string name="photo_align">Align corners</string>
+    <string name="photo_done">Done</string>
+    <string name="photo_guide">Drag each dot to adjust perspective. Only the garment changes.</string>
     <string name="photo_size">Size</string>
     <string name="photo_reset">Reset</string>
     <string name="photo_original">Show original photo</string>
