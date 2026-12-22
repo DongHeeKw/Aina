@@ -40,5 +40,7 @@ jobs:
         with:
           api-level: 35
           arch: x86_64
+          # The old SwiftShader GLES compiler aborts on Filament shaders.
+          emulator-options: -no-window -gpu swangle -no-audio -no-boot-anim -no-snapshot -camera-back none
           working-directory: apps/android
           script: ./gradlew :app:connectedDebugAndroidTest
