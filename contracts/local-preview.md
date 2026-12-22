@@ -45,3 +45,9 @@ clockwise screen order and reject collapsed, folded or nonfinite shapes.
 Map only the clothing image. The original photo and wardrobe thumbnail
 stay unchanged. Reset clears adjustments and comparison hides all guides.
 The result is a flat perspective preview with no sizing or fit inference.
+
+On a new recognized shopping share, preselect a category only if the
+sender's title yields one unambiguous local suggestion. With no such
+evidence, require the user to choose. A later title or photo edit must not
+replace a manual selection. Always preserve an existing wardrobe category.
+The user reviews the selection and explicitly saves the item.

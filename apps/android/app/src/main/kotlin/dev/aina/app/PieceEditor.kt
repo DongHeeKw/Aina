@@ -127,7 +127,12 @@ internal fun PieceEditor(model: StudioModel) {
     val id = rememberSaveable { original?.id ?: UUID.randomUUID().toString() }
     var name by rememberSaveable { mutableStateOf(original?.title ?: model.sharedProduct?.title.orEmpty()) }
     var color by rememberSaveable { mutableStateOf(original?.color.orEmpty()) }
-    var category by rememberSaveable { mutableStateOf(original?.category ?: Category.TOP) }
+    // Initialize only once. Typing a different name or selecting a photo
+    // later must never override the user's category choice.
+    var category by rememberSaveable {
+        val share = model.sharedProduct
+        mutableStateOf(original?.category ?: if (share == null) Category.TOP else GarmentHints.category(share.title))
+    }
     var owned by rememberSaveable { mutableStateOf(original?.owned ?: model.suggestedLink.isBlank()) }
     var link by rememberSaveable { mutableStateOf(original?.link ?: model.suggestedLink) }
     var photo by rememberSaveable { mutableStateOf(original?.thumbnail) }
@@ -222,7 +227,8 @@ internal fun PieceEditor(model: StudioModel) {
         FilterChip(!owned, { owned = false }, { Text(stringResource(R.string.wish)) }, Modifier.testTag("wish"))
     }
     Column {
-        Text(stringResource(R.string.category), color = Muted, fontSize = 13.sp)
+        Text(stringResource(if (category == null) R.string.choose_category else R.string.category),
+            color = Muted, fontSize = 13.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Category.entries.forEach { value ->
                 FilterChip(category == value, { category = value }, { Text(stringResource(value.label)) },
@@ -236,13 +242,13 @@ internal fun PieceEditor(model: StudioModel) {
         label = { Text(stringResource(R.string.item_link)) }, singleLine = true, shape = RoundedCornerShape(14.dp))
     if (error != 0) Text(stringResource(error), color = MaterialTheme.colorScheme.error)
     Primary(R.string.item_save, Modifier.testTag("piece-save"), click = {
-        val item = runCatching { Piece.create(name, category, color, owned, product?.url ?: link, id, photo) }.getOrNull()
+        val item = runCatching { Piece.create(name, requireNotNull(category), color, owned, product?.url ?: link, id, photo) }.getOrNull()
         when {
             item == null -> error = R.string.fields_invalid
             model.pieces.value.any { item.duplicates(it) } -> duplicate = item
             else -> model.store(item)
         }
-    }, enabled = !reading && !model.saving)
+    }, enabled = category != null && !reading && !model.saving)
     if (original != null) TextButton(onClick = { deleting = true }, modifier = Modifier.testTag("piece-remove")) {
         Text(stringResource(R.string.remove_item), color = MaterialTheme.colorScheme.error)
     }

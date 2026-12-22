@@ -63,6 +63,22 @@ class PreviewTest {
         ui.onNodeWithTag("cancel").performScrollTo().performClick()
     }
 
+    @Test fun aSharedGarmentStartsInTheSuggestedCategoryAndHonorsCorrections() {
+        val ctx = ui.activity
+        ctx.startActivity(Intent(ctx, MainActivity::class.java).apply {
+            action = Intent.ACTION_SEND
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, "https://www.musinsa.com/products/3765644")
+            putExtra(Intent.EXTRA_SUBJECT, "와이드 데님 팬츠 [라이트 인디고]")
+        })
+        ui.waitUntil(20000) { ui.onAllNodesWithTag("product-source")
+            .fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
+        ui.onNodeWithTag("category-BOTTOM").performScrollTo().assertIsSelected()
+        ui.onNodeWithTag("category-OUTER").performScrollTo().performClick()
+        ui.onNodeWithTag("piece-name").performScrollTo().performTextReplacement("Cotton shirt")
+        ui.onNodeWithTag("category-OUTER").performScrollTo().assertIsSelected()
+    }
+
     @Test fun incomingShareWaitsForPermissionToReplaceAnOpenItem() {
         ui.onNodeWithTag("manual").performClick()
         ui.onNodeWithTag("piece-name").performTextInput("Unfinished jacket")

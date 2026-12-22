@@ -75,7 +75,8 @@
     <string name="open_shared">Discard and open</string>
     <string name="keep_editing">Keep editing</string>
     <string name="suggestions">Suggested tags</string>
-    <string name="local_hint">Tap a tag to apply it. Suggestions are made on this device.</string>
+    <string name="choose_category">Choose a category before saving</string>
+    <string name="local_hint">Review these on-device suggestions. Tap a tag to change your selection.</string>
     <string name="studio_looks">Studio looks</string>
     <string name="closet_count">Owned %1$d   ·   Wishlist %2$d   ·   Outfits %3$d</string>
     <!-- Both vocabularies are needed to read tags saved before a language change. -->
