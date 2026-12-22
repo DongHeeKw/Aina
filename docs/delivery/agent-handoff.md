@@ -14,7 +14,9 @@ experiments below do not close the physical-device, asset or merchant gates.
 See the [MUSINSA comparison](musinsa-comparison.md) for the two public
 listings, verified features, conflicting reports and a head-to-head plan.
 Direct MUSINSA product links now work locally. Four-corner alignment changes
-only the garment layer. A merchant feed and realistic drape remain open.
+only the garment layer. A fresh selection keeps garment detail up to
+1280 px while editing. Reopened items have only the 320 px thumbnail.
+A merchant feed and realistic drape remain open.
 
 ## What the evidence supports
 

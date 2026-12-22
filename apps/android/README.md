@@ -51,12 +51,16 @@ Share a direct MUSINSA, Naver Smart Store or Brand Store product link to Aina.
 For MUSINSA use a /products/ link. Try the [real shirt and jeans links](../../docs/delivery/musinsa-comparison.md#real-product-checks).
 The editor displays the marketplace, product number and Naver store ID when available. If the sender includes a
 title in the share subject or on either side of the URL, Aina fills an editable name. Conflicting text without a clear subject leaves the name blank. Check
-it before saving. A URL by itself has no item name. Short links stay manual.
+it before saving. A clear title can preselect a category. You can correct it.
+If no category is clear, choose one before saving. A URL by itself has no item name. Short links stay manual.
 Aina never contacts the store, pulls photos, verifies the seller or checks stock.
 
 1. In **Add item**, use **Choose photo** for a photo you have permission to
    use of the clothing by itself against a plain background. This is the
-   wardrobe thumbnail.
+   wardrobe thumbnail. For more detail in the preview, select a fresh garment
+   image. The editor keeps up to 1280 pixels along the long edge in memory.
+   Closing the editor drops that copy. The wardrobe keeps at most 320 pixels
+   on the long edge. Reopened items use the thumbnail until you select a new photo.
 2. Tap **Place on my photo** and choose a second, fully clothed reference
    photo. It stays in this preview. Closing or backgrounding the preview
    discards the reference. It never enters wardrobe storage or export.

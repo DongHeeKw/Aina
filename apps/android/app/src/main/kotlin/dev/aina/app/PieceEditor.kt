@@ -77,16 +77,21 @@ internal fun decodeLocalPhoto(resolver: ContentResolver, uri: Uri, limit: Int): 
     }
 }
 
-// Only a bounded, re-encoded garment thumbnail survives the temporary picker grant.
-internal fun garmentThumbnail(resolver: ContentResolver, uri: Uri): ByteArray {
-    val bitmap = decodeLocalPhoto(resolver, uri, 320)
+internal class GarmentInput(val thumbnail: ByteArray, val detail: Bitmap)
+
+// Read the picker grant once. Only the small JPEG enters saved state or Room.
+internal fun readGarment(resolver: ContentResolver, uri: Uri): GarmentInput {
+    val detail = decodeLocalPhoto(resolver, uri, 1280)
+    val longest = maxOf(320, detail.width, detail.height)
+    val small = detail.scale((detail.width * 320 / longest).coerceAtLeast(1),
+        (detail.height * 320 / longest).coerceAtLeast(1), true)
     try {
         val bytes = ByteArrayOutputStream()
-        check(bitmap.compress(Bitmap.CompressFormat.JPEG, 84, bytes))
+        check(small.compress(Bitmap.CompressFormat.JPEG, 84, bytes))
         require(bytes.size() in 1..131072)
-        return bytes.toByteArray()
+        return GarmentInput(bytes.toByteArray(), detail)
     } finally {
-        bitmap.recycle()
+        if (small !== detail) small.recycle()
     }
 }
 
@@ -136,6 +141,7 @@ internal fun PieceEditor(model: StudioModel) {
     var owned by rememberSaveable { mutableStateOf(original?.owned ?: model.suggestedLink.isBlank()) }
     var link by rememberSaveable { mutableStateOf(original?.link ?: model.suggestedLink) }
     var photo by rememberSaveable { mutableStateOf(original?.thumbnail) }
+    var detail by remember { mutableStateOf<Bitmap?>(null) }
     var reading by remember { mutableStateOf(false) }
     var error by remember { mutableIntStateOf(0) }
     var duplicate by remember { mutableStateOf<Piece?>(null) }
@@ -144,8 +150,11 @@ internal fun PieceEditor(model: StudioModel) {
         if (uri != null) scope.launch {
             reading = true
             error = 0
-            withContext(Dispatchers.IO) { runCatching { garmentThumbnail(resolver, uri) } }
-                .onSuccess { photo = it }.onFailure { error = R.string.photo_fail }
+            withContext(Dispatchers.IO) { runCatching { readGarment(resolver, uri) } }
+                .onSuccess { selection ->
+                    detail = selection.detail
+                    photo = selection.thumbnail
+                }.onFailure { error = R.string.photo_fail }
             reading = false
         }
     }
@@ -169,11 +178,11 @@ internal fun PieceEditor(model: StudioModel) {
                 onClick = { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
                 enabled = !reading,
             ) { Text(stringResource(if (photo == null) R.string.add_photo else R.string.change_photo)) }
-            if (photo != null) TextButton(onClick = { photo = null }) { Text(stringResource(R.string.remove_photo)) }
+            if (photo != null) TextButton(onClick = { photo = null; detail = null }, enabled = !reading) { Text(stringResource(R.string.remove_photo)) }
             else Text(stringResource(R.string.photo_hint), color = Muted, style = MaterialTheme.typography.bodySmall)
         }
     }
-    photo?.let { garment -> key(garment) { TryPhotoButton(garment) } }
+    photo?.let { garment -> key(garment) { TryPhotoButton(garment, detail) } }
     if (reading) LinearProgressIndicator(Modifier.fillMaxWidth())
     OutlinedTextField(name, { name = it.take(80) }, Modifier.fillMaxWidth().testTag("piece-name"),
         label = { Text(stringResource(R.string.name)) }, singleLine = true, shape = RoundedCornerShape(14.dp))

@@ -4,6 +4,9 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -38,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
+import androidx.core.graphics.createBitmap
 import androidx.lifecycle.compose.LifecycleStartEffect
 import dev.aina.domain.GarmentPhotoModel
 import dev.aina.domain.LayerQuad
@@ -50,25 +54,43 @@ import kotlin.math.sin
 
 private class PreviewLayers(val base: ImageBitmap, val garment: ImageBitmap, val separated: Boolean)
 
-private fun garmentLayer(photo: Bitmap, bytes: ByteArray): PreviewLayers {
+internal class GarmentLayer(val bitmap: Bitmap, val separated: Boolean)
+
+internal fun garmentLayer(bytes: ByteArray, detail: Bitmap?): GarmentLayer {
     val item = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
     val w = item.width
     val h = item.height
     val pixels = IntArray(w * h)
     item.getPixels(pixels, 0, w, 0, 0, w, h)
     val foreground = GarmentPhotoModel.cutout(pixels, w, h)
-    val layer = if (foreground == null) item else {
-        val crop = requireNotNull(visibleBounds(foreground, w, h))
-        val cut = Bitmap.createBitmap(foreground, crop.y * w + crop.x, w,
-            crop.width, crop.height, Bitmap.Config.ARGB_8888)
-        item.recycle()
-        cut
+    if (foreground == null) {
+        if (detail != null) item.recycle()
+        return GarmentLayer(detail ?: item, false)
     }
-    return PreviewLayers(photo.asImageBitmap(), layer.asImageBitmap(), foreground != null)
+    item.recycle()
+    val crop = requireNotNull(visibleBounds(foreground, w, h))
+    val mask = Bitmap.createBitmap(foreground, crop.y * w + crop.x, w,
+        crop.width, crop.height, Bitmap.Config.ARGB_8888)
+    if (detail == null) return GarmentLayer(mask, true)
+
+    // Scale the mask, never the thumbnail's colors. The original pixels
+    // preserve small lettering and patterns inside the cutout.
+    val left = crop.x * detail.width / w
+    val top = crop.y * detail.height / h
+    val right = (crop.x + crop.width) * detail.width / w
+    val bottom = (crop.y + crop.height) * detail.height / h
+    val layer = createBitmap(right - left, bottom - top)
+    val canvas = android.graphics.Canvas(layer)
+    val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+    canvas.drawBitmap(mask, null, Rect(0, 0, layer.width, layer.height), paint)
+    mask.recycle()
+    paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+    canvas.drawBitmap(detail, Rect(left, top, right, bottom), Rect(0, 0, layer.width, layer.height), paint)
+    return GarmentLayer(layer, true)
 }
 
 @Composable
-internal fun TryPhotoButton(garment: ByteArray) {
+internal fun TryPhotoButton(garment: ByteArray, detail: Bitmap?) {
     // No saved state for the personal photo, URI or overlay controls.
     var reference by remember { mutableStateOf<Uri?>(null) }
     val picker = rememberLauncherForActivityResult(PickVisualMedia()) { reference = it }
@@ -88,7 +110,11 @@ internal fun TryPhotoButton(garment: ByteArray) {
             var failed by remember(uri) { mutableStateOf(false) }
             LaunchedEffect(uri) {
                 layers = withContext(Dispatchers.IO) {
-                    runCatching { garmentLayer(decodeLocalPhoto(resolver, uri, 1280), garment) }.getOrNull()
+                    runCatching {
+                        val photo = decodeLocalPhoto(resolver, uri, 1280)
+                        val layer = garmentLayer(garment, detail)
+                        PreviewLayers(photo.asImageBitmap(), layer.bitmap.asImageBitmap(), layer.separated)
+                    }.getOrNull()
                 }
                 failed = layers == null
             }

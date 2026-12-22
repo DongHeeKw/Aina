@@ -51,3 +51,12 @@ sender's title yields one unambiguous local suggestion. With no such
 evidence, require the user to choose. A later title or photo edit must not
 replace a manual selection. Always preserve an existing wardrobe category.
 The user reviews the selection and explicitly saves the item.
+
+For a newly picked garment, keep a bounded image in memory while its editor
+is open. Limit the long edge to 1280 pixels. Use the thumbnail for the
+foreground mask and take garment colors and pattern detail from the larger
+image. Do not enlarge low-resolution originals. Remove the temporary
+garment image when replacing or removing the selection or leaving the
+editor. Never include it in saved state, local storage or exports. The
+wardrobe continues to save only a JPEG thumbnail up to 320 pixels and
+128 KiB. Reopened items can use that thumbnail or a fresh selection.

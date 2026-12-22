@@ -107,19 +107,51 @@ class WardrobeTest {
         }
     }
 
+    @Test fun aFreshGarmentRetainsFinePatternDetailWithoutEnlargingTheStoredThumbnail() {
+        val file = File.createTempFile("garment-detail", ".png", ctx.cacheDir)
+        try {
+            val source = Bitmap.createBitmap(960, 640, Bitmap.Config.ARGB_8888)
+            source.eraseColor(android.graphics.Color.WHITE)
+            val canvas = android.graphics.Canvas(source)
+            val paint = android.graphics.Paint()
+            paint.color = android.graphics.Color.BLACK
+            canvas.drawRect(120f, 160f, 840f, 300f, paint)
+            canvas.drawRect(260f, 160f, 700f, 500f, paint)
+            paint.color = android.graphics.Color.RED
+            canvas.drawRect(480f, 160f, 481f, 500f, paint)
+            file.outputStream().use { source.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            source.recycle()
+
+            val input = readGarment(ctx.contentResolver, Uri.fromFile(file))
+            assertTrue(input.thumbnail.size <= 131072)
+            val fresh = garmentLayer(input.thumbnail, input.detail)
+            val reopened = garmentLayer(input.thumbnail, null)
+            assertTrue(fresh.separated && reopened.separated)
+            assertTrue(reopened.bitmap.width <= 320)
+            val cut = fresh.bitmap
+            assertTrue(cut.width > 650)
+            assertEquals(0, cut.getPixel(0, cut.height - 1))
+            val row = IntArray(cut.width)
+            cut.getPixels(row, 0, row.size, 0, cut.height / 2, row.size, 1)
+            assertEquals(1, row.count { it == android.graphics.Color.RED })
+        } finally {
+            file.delete()
+        }
+    }
+
     @Test fun photoImportBoundsThumbnailAndRejectsUnreadableContent() {
         val file = File.createTempFile("garment", ".png", ctx.cacheDir)
         try {
             val source = Bitmap.createBitmap(800, 400, Bitmap.Config.ARGB_8888)
             file.outputStream().use { source.compress(Bitmap.CompressFormat.PNG, 100, it) }
             source.recycle()
-            val thumbnail = garmentThumbnail(ctx.contentResolver, Uri.fromFile(file))
+            val thumbnail = readGarment(ctx.contentResolver, Uri.fromFile(file)).thumbnail
             val decoded = BitmapFactory.decodeByteArray(thumbnail, 0, thumbnail.size)
             assertTrue(decoded.width in 1..320)
             assertEquals(decoded.width, 2 * decoded.height)
             decoded.recycle()
             file.writeText("not an image")
-            assertTrue(runCatching { garmentThumbnail(ctx.contentResolver, Uri.fromFile(file)) }.isFailure)
+            assertTrue(runCatching { readGarment(ctx.contentResolver, Uri.fromFile(file)) }.isFailure)
         } finally {
             file.delete()
         }

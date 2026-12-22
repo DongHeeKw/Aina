@@ -18,6 +18,44 @@ For current work, see the [agent handoff](agent-handoff.md). The 2026-12-13 base
 ## Next work
 Finish the P0 gaps recorded below, then repeat the offline flow and profile rendering on a physical device.
 
+## 2026-12-23 · Android 1.7-local · A01–A04, A07 and A08
+
+The [MUSINSA review](musinsa-comparison.md) lists public sources and a
+comparison plan. On an Android 15 emulator, sent the two listing URLs
+and Korean titles using Android ACTION_SEND. The black shirt opened with
+1196892 and Tops. The jeans opened with 3765644 and a Bottoms suggestion,
+but the editor still selected Tops. After the correction, a UI hierarchy
+read returned Bottoms for both the suggestion and the selected category.
+`adb shell am instrument -w -e class dev.aina.app.PreviewTest#aSharedGarmentStartsInTheSuggestedCategoryAndHonorsCorrections dev.aina.app.test/androidx.test.runner.AndroidJUnitRunner`
+passed the manual correction and subsequent title-edit test. A cold text
+share no longer initialized the hidden Filament engine. One instrumented
+launch under concurrent builds exceeded the ADB wait timeout and displayed
+the activity after 16.643 s. No physical speed estimate is available.
+
+The initial domain test build failed without the marketplace and geometry
+types. From `apps/android`, `./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :core:domain:test :engine:rendering:testDebugUnitTest :app:lintDebug --offline`
+passed 21 domain tests and two rendering tests. Lint reported no issues.
+The old software GLES driver aborted compiling Filament's FXAA shader and
+still aborted on blitLow when post effects were disabled. Switching only the
+emulator backend to ANGLE fixed the original test. The unchanged 3D pipeline
+passed the [build and emulator jobs](https://github.com/DongHeeKw/Aina/actions/runs/51099780311)
+before the category follow-up. The photo controls were exercised separately
+with a synthetic garment and mannequin. No retailer photos or personal
+portraits were used. Realism and fit remain unmeasured. G0 is blocked.
+
+### Garment detail while editing
+
+The Android test build initially failed without the two-resolution importer
+and accessible layer function. Repeating the build above with
+`--max-workers=2` succeeded. Lint recommended the Kotlin bitmap constructor.
+On the API 35 emulator,
+`adb shell am instrument -w -e class dev.aina.app.WardrobeTest dev.aina.app.test/androidx.test.runner.AndroidJUnitRunner`
+passed five tests. For a 960 × 640 synthetic shape, the fresh cutout was
+over 650 pixels wide and retained a single red pixel in the measured row.
+The corner outside the garment was transparent. The reopened cutout was at
+most 320 pixels wide. The foreground mask still comes from the thumbnail.
+This check cannot establish real fabric quality, sleeve placement or fit.
+
 ## 2026-12-22 · A01–A03 · Shared titles and language changes
 
 Two initial tests failed when Naver titles followed the URL or the surrounding
