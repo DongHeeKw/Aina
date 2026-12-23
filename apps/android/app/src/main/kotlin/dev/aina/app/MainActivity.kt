@@ -54,8 +54,8 @@ class MainActivity : ComponentActivity() {
             if (link == null) {
                 Toast.makeText(this, R.string.invalid, Toast.LENGTH_LONG).show()
             } else if (link != studio.suggestedLink) {
-                val title = share?.title.orEmpty()
-                studio.incomingLink = if (title.isBlank()) link else title + "\n" + link
+                studio.incomingLink = listOfNotNull(share?.title, link, share?.sizeTable)
+                    .filter(String::isNotBlank).joinToString("\n")
             }
         }
     }
@@ -70,6 +70,12 @@ class StudioModel(app: Application, private val state: SavedStateHandle) : Andro
     val shirts = catalog.shirts
     val saved = wardrobe.savedVariants.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val pieces = wardrobe.pieces.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    var inStudio by mutableStateOf(state.get<Boolean>("inStudio") ?: false)
+        private set
+    fun showStudio(show: Boolean) {
+        inStudio = show
+        state["inStudio"] = show
+    }
     var draft by mutableStateOf<Piece?>(null)
         private set
     var suggestedLink by mutableStateOf("")
@@ -159,6 +165,7 @@ class StudioModel(app: Application, private val state: SavedStateHandle) : Andro
 
     fun preview(shirt: Shirt, shade: Shade? = null) {
         select(Look(shirt, shade))
+        showStudio(true)
         open(null)
     }
 

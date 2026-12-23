@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -88,20 +89,21 @@ fun Dialogs(model: StudioModel, saved: List<String>) {
 @Composable
 private fun LinkPanel(model: StudioModel) {
     var value by remember { mutableStateOf("") }
-    OutlinedTextField(value, { value = it.take(4097) }, modifier = Modifier.fillMaxWidth(),
+    OutlinedTextField(value, { value = it.take(4097) }, modifier = Modifier.fillMaxWidth().testTag("link-input"),
         label = { Text(stringResource(R.string.paste_product)) },
         placeholder = { Text("https://www.musinsa.com/products/…") },
         supportingText = { Text(stringResource(R.string.link_help)) },
         maxLines = 4,
         isError = model.message != 0)
     if (model.message != 0) Text(stringResource(model.message), color = MaterialTheme.colorScheme.error)
-    Primary(R.string.open, click = { model.review(value) })
+    Primary(R.string.open, Modifier.testTag("review-link"), click = { model.review(value) })
     Text(stringResource(R.string.sample), color = Muted)
     for (shirt in model.shirts) {
         Row(Modifier.fillMaxWidth().clickable { model.review(shirt.url) },
             verticalAlignment = Alignment.CenterVertically) {
-            Garment(shirt.navy, Modifier.size(52.dp))
-            Text(shirt.url.removePrefix("https://"), Modifier.weight(1f).padding(horizontal = 10.dp), fontSize = 14.sp)
+            Image(painterResource(shirt.photoRes), null, Modifier.size(60.dp))
+            Text(stringResource(shirt.swatch) + " · " + stringResource(shirt.label),
+                Modifier.weight(1f).padding(horizontal = 14.dp), fontSize = 16.sp)
             Symbol(Mark.RIGHT)
         }
     }
@@ -109,9 +111,16 @@ private fun LinkPanel(model: StudioModel) {
 
 @Composable
 private fun ReviewPanel(model: StudioModel, shirt: Shirt, stored: Boolean) {
+    val pieces by model.pieces.collectAsStateWithLifecycle()
+    val resources = LocalContext.current.resources
+    val garment by produceState<GarmentInput?>(null, shirt) {
+        value = withContext(Dispatchers.IO) {
+            garmentInput(android.graphics.BitmapFactory.decodeResource(resources, shirt.photoRes))
+        }
+    }
     Row(Modifier.fillMaxWidth().background(Color(0xffefeee8), RoundedCornerShape(16.dp)).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Garment(shirt.navy, Modifier.size(90.dp))
+        Image(painterResource(shirt.photoRes), null, Modifier.size(104.dp))
         Column(Modifier.padding(start = 16.dp)) {
             Text(stringResource(R.string.demo), color = Accent, fontSize = 13.sp)
             Text(stringResource(shirt.label), fontWeight = FontWeight.Medium, fontSize = 20.sp)
@@ -119,6 +128,8 @@ private fun ReviewPanel(model: StudioModel, shirt: Shirt, stored: Boolean) {
         }
     }
     Text(stringResource(R.string.origin), color = Muted, fontSize = 14.sp)
+    garment?.let { TryPhotoButton(it.thumbnail, it.detail, Category.TOP) }
+    SizeComparison(Category.TOP, false, pieces, demoTable = shirt.sizeTable)
     Text(stringResource(R.string.fit))
     if (model.look.shade != null) Text(stringResource(R.string.preview_only), color = Accent)
     Primary(R.string.preview, Modifier.testTag("preview"), { model.preview(shirt) })
@@ -132,15 +143,7 @@ private fun ReviewPanel(model: StudioModel, shirt: Shirt, stored: Boolean) {
 private fun WardrobePanel(model: StudioModel, saved: List<String>) {
     val context = LocalContext.current
     val pieces by model.pieces.collectAsStateWithLifecycle()
-    val english = stringResource(R.string.shade_names_en)
-    val korean = stringResource(R.string.shade_names_ko)
-    val shadeNames = remember(english, korean) {
-        buildMap {
-            for (names in listOf(english, korean)) {
-                names.split('|').zip(Shade.entries).forEach { (label, hue) -> put(label.lowercase(), hue) }
-            }
-        }
-    }
+    val shadeNames = shadeIndex()
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var confirm by rememberSaveable { mutableStateOf(false) }
@@ -153,7 +156,10 @@ private fun WardrobePanel(model: StudioModel, saved: List<String>) {
                     pieces.forEach { item ->
                         items.put(JSONObject().put("id", item.id).put("title", item.title)
                             .put("category", item.category.name).put("color", item.color)
-                            .put("owned", item.owned).put("link", item.link ?: JSONObject.NULL))
+                            .put("owned", item.owned).put("link", item.link ?: JSONObject.NULL)
+                            .put("flatWidthCm", item.measurement?.width)
+                            .put("lengthCm", item.measurement?.length)
+                            .put("sizeTable", item.sizeTable.ifEmpty { null }))
                     }
                     val previews = JSONArray()
                     val variants = JSONArray()
@@ -163,7 +169,7 @@ private fun WardrobePanel(model: StudioModel, saved: List<String>) {
                         else previews.put(JSONObject().put("baseVariant", look.shirt.variant)
                             .put("shade", look.shade?.name))
                     }
-                    val json = JSONObject().put("version", 3).put("savedVariants", variants)
+                    val json = JSONObject().put("version", 4).put("savedVariants", variants)
                         .put("colorPreviews", previews)
                         .put("items", items)
                     checkNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use {

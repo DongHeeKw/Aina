@@ -12,11 +12,15 @@ data class Piece(
     val owned: Boolean,
     val link: String?,
     val thumbnail: ByteArray?,
+    val measurement: FlatSize? = null,
+    val sizeTable: String = "",
 ) {
     init {
         require(title.isNotBlank() && title.length <= 80 && color.length <= 40)
         require(link == null || normalize(link) == link)
         require(thumbnail == null || thumbnail.size in 1..131072)
+        require(measurement == null || owned && category.hasMeasurements)
+        require(sizeTable.isEmpty() || !owned && parseSizes(sizeTable, category).isNotEmpty())
     }
 
     fun matches(query: String, ownership: Boolean?) =

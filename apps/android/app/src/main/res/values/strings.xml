@@ -20,7 +20,7 @@
     <string name="review">Product preview</string>
     <string name="demo">Demo collection</string>
     <string name="paste_product">Product link</string>
-    <string name="link_help">Paste one direct MUSINSA or Naver link. Include the item name above or below it to keep the title.</string>
+    <string name="link_help">Paste a direct MUSINSA or Naver link. Add a name and a size chart on separate lines. A URL alone gives the product ID only.</string>
     <string name="sample">Try a sample link</string>
     <string name="invalid">Enter one valid HTTPS link.</string>
     <string name="origin">Sample price · Stock unknown</string>
@@ -69,7 +69,7 @@
     <string name="change_photo">Change photo</string>
     <string name="remove_photo">Remove photo</string>
     <string name="photo_fail">Couldn’t read this photo. Try a smaller image.</string>
-    <string name="export_note">Export includes item details, links, outfit IDs and preview colors. Photos stay private.</string>
+    <string name="export_note">Export includes item details, garment measurements, size charts, links, outfit IDs and preview colors. Photos stay private.</string>
     <string name="new_share">Open the shared link?</string>
     <string name="discard_note">Opening it will discard unsaved changes to this item.</string>
     <string name="open_shared">Discard and open</string>
@@ -94,8 +94,8 @@
     <string name="naver_source">Naver · %1$s · %2$s</string>
     <string name="musinsa_source">MUSINSA · Product %1$s</string>
     <string name="share_note">From the shared link. Check the item name and add a clothing photo. Price and stock are unavailable.</string>
-    <string name="try_photo">Place on my photo</string>
-    <string name="photo_privacy">Choose a fully clothed photo. This second photo stays on this device and is discarded when you close the preview.</string>
+    <string name="try_photo">Choose my photo</string>
+    <string name="photo_privacy">Use a clothed full-length photo on a plain background for automatic placement. Camera previews are small. Aina drops this photo when you leave.</string>
     <string name="photo_preview">2D photo preview</string>
     <string name="photo_cut">Garment cutout on your photo</string>
     <string name="photo_full">Clothing photo with its background</string>

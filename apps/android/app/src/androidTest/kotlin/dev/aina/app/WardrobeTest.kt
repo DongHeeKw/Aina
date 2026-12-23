@@ -9,6 +9,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.aina.data.openWardrobe
 import dev.aina.data.readCatalog
 import dev.aina.domain.Category
+import dev.aina.domain.FlatSize
 import dev.aina.domain.Piece
 import dev.aina.domain.Shade
 import java.io.File
@@ -21,6 +22,31 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class WardrobeTest {
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test fun garmentMeasurementsSurviveReopenAndClearWithTheirItem() = runBlocking {
+        val name = "measurement-storage-test"
+        ctx.deleteDatabase(name)
+        val shirt = Piece.create("Cotton shirt", Category.TOP, "Ivory", true, "")
+            .copy(measurement = FlatSize(53.5, 71.0))
+        val wish = Piece.create("Oxford", Category.TOP, "Blue", false, "")
+            .copy(sizeTable = "Size chest length\nM 54 71")
+        val first = openWardrobe(ctx, name)
+        try {
+            first.put(shirt)
+            first.put(wish)
+        } finally { first.close() }
+        val next = openWardrobe(ctx, name)
+        try {
+            val rows = next.pieces.first()
+            assertEquals(shirt, rows.single { it.owned })
+            assertEquals(wish, rows.single { !it.owned })
+            next.clear()
+            assertTrue(next.pieces.first().isEmpty())
+        } finally {
+            next.close()
+            ctx.deleteDatabase(name)
+        }
+    }
 
     @Test fun savedColorsSurviveRestartWithoutReplacingTheOriginal() = runBlocking {
         val name = "look-storage-test"

@@ -7,6 +7,7 @@
       "id": "demo-top-001",
       "url": "https://demo.aina.invalid/products/top-001",
       "title": "Sample ivory cotton shirt",
+      "sizeTableCm": "Size chest length\nS 51 68\nM 54 70\nL 57 72\nXL 60 74",
       "category": "TOP",
       "variants": [
         {
@@ -25,6 +26,7 @@
       "id": "demo-top-002",
       "url": "https://demo.aina.invalid/products/top-002",
       "title": "Sample navy shirt",
+      "sizeTableCm": "Size chest length\nS 49 65\nM 52 67\nL 55 69\nXL 58 71",
       "category": "TOP",
       "variants": [
         {

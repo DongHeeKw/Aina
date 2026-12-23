@@ -11,6 +11,7 @@ data class Shirt(
     val variant: String,
     val asset: String,
     val priceKrw: Long,
+    val sizeTable: String = "",
 )
 
 sealed interface Import {

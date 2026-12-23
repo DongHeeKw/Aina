@@ -6,6 +6,7 @@ import androidx.room.*
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import dev.aina.domain.Category
+import dev.aina.domain.FlatSize
 import dev.aina.domain.Look
 import dev.aina.domain.Shade
 import dev.aina.domain.Piece
@@ -26,7 +27,7 @@ fun readCatalog(assets: AssetManager): Catalog {
         require(variant.getString("currency") == "KRW" && product.getString("category") == "TOP")
         Shirt(product.getString("id"), product.getString("url"), product.getString("title"),
             variant.getString("color"), variant.getString("id"), variant.getString("assetId"),
-            variant.getLong("priceMinor"))
+            variant.getLong("priceMinor"), product.getString("sizeTableCm"))
     })
 }
 
@@ -44,8 +45,20 @@ data class PieceRow(
     val link: String?,
     val thumbnail: ByteArray?,
     val updatedAt: Long,
+    val flatWidth: Double?,
+    val flatLength: Double?,
+    val sizeTable: String?,
 ) {
-    fun toDomain() = Piece(id, title, Category.valueOf(category), color, owned, link, thumbnail)
+    fun toDomain() = Piece(id, title, Category.valueOf(category), color, owned, link, thumbnail,
+        if (flatWidth != null && flatLength != null) FlatSize(flatWidth, flatLength) else null, sizeTable.orEmpty())
+}
+
+private val addMeasurements = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE pieces ADD COLUMN flatWidth REAL")
+        db.execSQL("ALTER TABLE pieces ADD COLUMN flatLength REAL")
+        db.execSQL("ALTER TABLE pieces ADD COLUMN sizeTable TEXT")
+    }
 }
 
 private val addPieces = object : Migration(1, 2) {
@@ -80,13 +93,14 @@ interface OutfitDao {
     }
 }
 
-@Database(entities = [Outfit::class, PieceRow::class], version = 2)
+@Database(entities = [Outfit::class, PieceRow::class], version = 3)
 abstract class WardrobeDatabase : RoomDatabase(), Wardrobe {
     abstract fun outfits(): OutfitDao
     override val pieces get() = outfits().observePieces().map { rows -> rows.map(PieceRow::toDomain) }
     override suspend fun put(piece: Piece) = outfits().put(
         PieceRow(piece.id, piece.title, piece.category.name, piece.color, piece.owned,
-            piece.link, piece.thumbnail, System.currentTimeMillis())
+            piece.link, piece.thumbnail, System.currentTimeMillis(),
+            piece.measurement?.width, piece.measurement?.length, piece.sizeTable.ifBlank { null })
     )
     override suspend fun deletePiece(id: String) = outfits().deletePiece(id)
     override val savedVariants get() = outfits().observe()
@@ -97,4 +111,5 @@ abstract class WardrobeDatabase : RoomDatabase(), Wardrobe {
 }
 
 fun openWardrobe(context: Context, name: String = "aina.db"): WardrobeDatabase =
-    Room.databaseBuilder(context.applicationContext, WardrobeDatabase::class.java, name).addMigrations(addPieces).build()
+    Room.databaseBuilder(context.applicationContext, WardrobeDatabase::class.java, name)
+        .addMigrations(addPieces, addMeasurements).build()

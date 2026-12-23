@@ -69,7 +69,7 @@
     <string name="change_photo">사진 변경</string>
     <string name="remove_photo">사진 지우기</string>
     <string name="photo_fail">이 사진을 불러올 수 없어요. 작은 사진으로 다시 시도하세요.</string>
-    <string name="export_note">내보내기에는 아이템 정보, 링크, 코디 ID와 미리보기 색상이 포함돼요. 사진은 제외돼요.</string>
+    <string name="export_note">아이템 정보, 옷 실측값, 사이즈표, 링크, 코디 ID와 미리보기 색상을 내보내요. 사진은 제외돼요.</string>
     <string name="new_share">공유한 링크를 열까요?</string>
     <string name="discard_note">링크를 열면 이 아이템에서 저장하지 않은 변경 사항이 사라져요.</string>
     <string name="open_shared">변경 사항을 버리고 열기</string>
@@ -91,8 +91,8 @@
     <string name="naver_source">네이버 · %1$s · %2$s</string>
     <string name="musinsa_source">무신사 · 상품번호 %1$s</string>
     <string name="share_note">공유한 링크 정보예요. 상품명을 확인하고 옷 사진을 추가하세요. 가격과 재고는 확인할 수 없어요.</string>
-    <string name="try_photo">내 사진에 옷 올려보기</string>
-    <string name="photo_privacy">옷을 입은 사진을 선택하세요. 두 번째 사진은 기기 안에서만 사용하고 미리보기를 닫으면 사라져요.</string>
+    <string name="try_photo">내 사진 선택</string>
+    <string name="photo_privacy">단색 배경에서 옷을 입은 전신 사진을 쓰면 자동 배치가 쉬워요. 촬영은 저해상도예요. Aina는 화면을 나가면 이 사진을 지워요.</string>
     <string name="photo_preview">2D 사진 미리보기</string>
     <string name="photo_cut">내 사진에 옷만 오려서 표시</string>
     <string name="photo_full">배경이 포함된 옷 사진</string>

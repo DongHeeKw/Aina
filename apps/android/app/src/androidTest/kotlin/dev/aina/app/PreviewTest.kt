@@ -13,6 +13,7 @@ class PreviewTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
     @Test fun shadeFollowsTheSampleAndResetsAfterRecreation() {
+        ui.onNodeWithTag("studio").performClick()
         ui.onNodeWithTag("ivory").performClick()
         ui.onNodeWithTag("color-SAGE").performScrollTo().performClick().assertIsSelected()
         ui.onNodeWithTag("navy").performClick()
@@ -21,6 +22,22 @@ class PreviewTest {
         ui.onNodeWithTag("color-SAGE").assertIsSelected()
         ui.onNodeWithTag("sample-color").performScrollTo().performClick()
         ui.onNodeWithTag("color-SAGE").assertIsNotSelected()
+    }
+
+    @Test fun homeStartsWithShoppingAndReadsSharedSizeRows() {
+        ui.onNodeWithTag("ivory").assertDoesNotExist()
+        ui.onNodeWithTag("open-link").performClick()
+        ui.onNodeWithTag("link-input").performTextInput(
+            "코튼 셔츠\nhttps://www.musinsa.com/products/123\n사이즈 총장 가슴단면\nS 68 50\nM 70 53\nL 72 56")
+        ui.onNodeWithTag("review-link").performScrollTo().performClick()
+        ui.onNodeWithTag("piece-name").assertTextContains("코튼 셔츠")
+        ui.onNodeWithTag("size-width").performScrollTo().performTextReplacement("52")
+        ui.onNodeWithTag("size-length").performScrollTo().performTextReplacement("70")
+        ui.onNodeWithTag("size-best").performScrollTo().assertTextContains("M", substring = true)
+        ui.onNodeWithTag("size-width").performTextReplacement("56")
+        ui.onNodeWithTag("size-best").assertTextContains("L", substring = true)
+        ui.onNodeWithTag("category-BOTTOM").performScrollTo().performClick()
+        ui.onNodeWithTag("size-best").assertDoesNotExist()
     }
 
     @Test fun sharedStoreLinkCanBeSavedEditedFilteredAndRemoved() {

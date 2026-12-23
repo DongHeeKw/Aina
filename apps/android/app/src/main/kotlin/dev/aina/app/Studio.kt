@@ -1,5 +1,6 @@
 package dev.aina.app
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
@@ -48,8 +49,13 @@ fun Studio(model: StudioModel) {
     val pieces by model.pieces.collectAsStateWithLifecycle()
     val stored = model.look.key in saved
     MaterialTheme(colorScheme = lightColorScheme(primary = Accent, surface = Paper, onSurface = Ink,
-        secondaryContainer = Color(0xffe1eadb), onSecondaryContainer = Color(0xff263525),
-        outline = Color(0xff787d74), onSurfaceVariant = Muted)) {
+        secondaryContainer = Blush, onSecondaryContainer = Accent, primaryContainer = Blush,
+        surfaceContainer = Paper, surfaceContainerHigh = Paper, surfaceVariant = Blush,
+        outline = Color(0xff958781), onSurfaceVariant = Muted)) {
+        BackHandler(model.inStudio && model.panel == null) { model.showStudio(false) }
+        if (!model.inStudio) {
+            ShoppingHome(model, pieces)
+        } else {
         // A cold share opens directly in review. Avoid starting a hidden
         // GL engine until the studio is shown. Keep it alive for warm shares.
         var studioStarted by remember { mutableStateOf(false) }
@@ -82,6 +88,7 @@ fun Studio(model: StudioModel) {
                     .windowInsetsBottomHeight(WindowInsets.navigationBars).background(Paper))
             }
         }
+        }
         Dialogs(model, saved)
     }
 }
@@ -103,16 +110,13 @@ private fun Stage(model: StudioModel, hasSaved: Boolean, modifier: Modifier) {
     val selected = model.selected
     val viewerLabel = stringResource(R.string.viewer)
     Column(modifier) {
-        Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 10.dp).heightIn(min = 58.dp),
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp).heightIn(min = 58.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Text("Aina", fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic,
-                fontSize = 36.sp, color = Ink, letterSpacing = (-1.8).sp)
+            Control(Mark.LEFT, R.string.home, Modifier.testTag("back-home")) { model.showStudio(false) }
+            Text(stringResource(R.string.studio), fontFamily = FontFamily.Serif,
+                fontSize = 23.sp, color = Ink)
             Spacer(Modifier.weight(1f))
-            FilledTonalButton(onClick = { model.edit() }, modifier = Modifier.testTag("manual"),
-                colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xffdce6d7), contentColor = Ink),
-                contentPadding = PaddingValues(horizontal = 14.dp)) {
-                Text("+ " + stringResource(R.string.add_item), fontWeight = FontWeight.Medium)
-            }
+            Control(Mark.CAMERA, R.string.add_item, Modifier.testTag("manual")) { model.edit() }
             Control(Mark.LINK, R.string.add) { model.open(Panel.LINK) }
             Box {
                 Control(Mark.HANGER, R.string.collection, Modifier.testTag("wardrobe")) { model.open(Panel.WARDROBE) }
@@ -197,7 +201,7 @@ private fun Picker(model: StudioModel, stored: Boolean, save: () -> Unit) {
                 val active = model.selected == shirt
                 val shape = RoundedCornerShape(18.dp)
                 Box(Modifier.weight(1f).testTag(shirt.color).clip(shape)
-                    .background(if (active) Color(0xffedefe7) else Color(0xfff4f3ef))
+                    .background(if (active) Blush else Color(0xfff4f3ef))
                     .then(if (active) Modifier.border(1.5.dp, Accent, shape) else Modifier)
                     .selectable(active, role = Role.RadioButton) { model.select(model.look.copy(shirt = shirt)) }) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 88.dp).padding(10.dp),
@@ -260,6 +264,7 @@ private fun ColorPicker(look: Look, select: (Shade?) -> Unit) {
 @Composable
 fun Primary(label: Int, modifier: Modifier = Modifier, click: () -> Unit, enabled: Boolean = true, icon: (@Composable () -> Unit)? = null) {
     Button(onClick = click, enabled = enabled, modifier = modifier.fillMaxWidth().heightIn(min = 54.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Paper)) {
         if (icon != null) {
             icon()

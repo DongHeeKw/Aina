@@ -10,6 +10,8 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.activity.result.contract.ActivityResultContracts.TakePicturePreview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -80,8 +82,10 @@ internal fun decodeLocalPhoto(resolver: ContentResolver, uri: Uri, limit: Int): 
 internal class GarmentInput(val thumbnail: ByteArray, val detail: Bitmap)
 
 // Read the picker grant once. Only the small JPEG enters saved state or Room.
-internal fun readGarment(resolver: ContentResolver, uri: Uri): GarmentInput {
-    val detail = decodeLocalPhoto(resolver, uri, 1280)
+internal fun readGarment(resolver: ContentResolver, uri: Uri): GarmentInput =
+    garmentInput(decodeLocalPhoto(resolver, uri, 1280))
+
+internal fun garmentInput(detail: Bitmap): GarmentInput {
     val longest = maxOf(320, detail.width, detail.height)
     val small = detail.scale((detail.width * 320 / longest).coerceAtLeast(1),
         (detail.height * 320 / longest).coerceAtLeast(1), true)
@@ -93,6 +97,29 @@ internal fun readGarment(resolver: ContentResolver, uri: Uri): GarmentInput {
     } finally {
         if (small !== detail) small.recycle()
     }
+}
+
+/** The camera returns a small in-memory bitmap. Never grant storage access or write a portrait file. */
+@Composable
+internal fun CaptureButton(label: Int, enabled: Boolean = true, onPicture: (Bitmap) -> Unit) {
+    val camera = rememberLauncherForActivityResult(TakePicturePreview()) { image ->
+        image?.let(onPicture)
+    }
+    var unavailable by remember { mutableStateOf(false) }
+    TextButton(onClick = {
+        try {
+            camera.launch(null)
+        } catch (_: android.content.ActivityNotFoundException) {
+            unavailable = true
+        } catch (_: SecurityException) {
+            unavailable = true
+        }
+    }, enabled = enabled, modifier = Modifier.testTag("capture-" + label)) {
+        Symbol(Mark.CAMERA, 18, Accent)
+        Spacer(Modifier.width(7.dp))
+        Text(stringResource(label))
+    }
+    if (unavailable) Text(stringResource(R.string.no_camera), style = MaterialTheme.typography.bodySmall, color = Muted)
 }
 
 private fun suggestPhoto(bytes: ByteArray): PhotoHints? {
@@ -127,6 +154,7 @@ internal fun Thumbnail(bytes: ByteArray?, modifier: Modifier) {
 @Composable
 internal fun PieceEditor(model: StudioModel) {
     val original = model.draft
+    val pieces by model.pieces.collectAsStateWithLifecycle()
     val resolver = LocalContext.current.contentResolver
     val scope = rememberCoroutineScope()
     val id = rememberSaveable { original?.id ?: UUID.randomUUID().toString() }
@@ -160,7 +188,7 @@ internal fun PieceEditor(model: StudioModel) {
     }
     val product = remember(link) { shoppingShare(link) }
     if (product != null) {
-        Column(Modifier.fillMaxWidth().background(Color(0xffeaf0e4), RoundedCornerShape(16.dp)).padding(14.dp)) {
+        Column(Modifier.fillMaxWidth().background(Blush, RoundedCornerShape(16.dp)).padding(14.dp)) {
             val source = when (product.market) {
                 Market.NAVER -> stringResource(R.string.naver_source, product.store, product.productId)
                 Market.MUSINSA -> stringResource(R.string.musinsa_source, product.productId)
@@ -172,8 +200,18 @@ internal fun PieceEditor(model: StudioModel) {
     } else if (model.suggestedLink.isNotEmpty()) Text(stringResource(R.string.link_note), color = Muted)
     Row(Modifier.fillMaxWidth().background(Color(0xfff4f3ee), RoundedCornerShape(22.dp)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Thumbnail(photo, Modifier.size(94.dp))
+        Thumbnail(photo, Modifier.size(112.dp))
         Column(Modifier.padding(start = 12.dp)) {
+            CaptureButton(R.string.capture_garment, !reading) { bitmap ->
+                scope.launch {
+                    reading = true
+                    error = 0
+                    withContext(Dispatchers.Default) { runCatching { garmentInput(bitmap) } }
+                        .onSuccess { detail = it.detail; photo = it.thumbnail }
+                        .onFailure { error = R.string.photo_fail }
+                    reading = false
+                }
+            }
             TextButton(
                 onClick = { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
                 enabled = !reading,
@@ -182,8 +220,9 @@ internal fun PieceEditor(model: StudioModel) {
             else Text(stringResource(R.string.photo_hint), color = Muted, style = MaterialTheme.typography.bodySmall)
         }
     }
-    photo?.let { garment -> key(garment) { TryPhotoButton(garment, detail) } }
+    photo?.let { garment -> key(garment) { TryPhotoButton(garment, detail, category) } }
     if (reading) LinearProgressIndicator(Modifier.fillMaxWidth())
+    val size = SizeComparison(category, owned, pieces, original, model.sharedProduct?.sizeTable.orEmpty())
     OutlinedTextField(name, { name = it.take(80) }, Modifier.fillMaxWidth().testTag("piece-name"),
         label = { Text(stringResource(R.string.name)) }, singleLine = true, shape = RoundedCornerShape(14.dp))
     val namedCategory = remember(name) { GarmentHints.category(name) }
@@ -196,7 +235,7 @@ internal fun PieceEditor(model: StudioModel) {
     val suggestedCategory = namedCategory ?: hints?.category
     val shade = hints?.shade
     if (suggestedCategory != null || shade != null) {
-        Column(Modifier.fillMaxWidth().background(Color(0xffeaf0e4), RoundedCornerShape(18.dp)).padding(14.dp)) {
+        Column(Modifier.fillMaxWidth().background(Blush, RoundedCornerShape(18.dp)).padding(14.dp)) {
             val title = when {
                 namedCategory == null -> R.string.photo_suggestions
                 shade != null -> R.string.combined_suggestions
@@ -251,13 +290,16 @@ internal fun PieceEditor(model: StudioModel) {
         label = { Text(stringResource(R.string.item_link)) }, singleLine = true, shape = RoundedCornerShape(14.dp))
     if (error != 0) Text(stringResource(error), color = MaterialTheme.colorScheme.error)
     Primary(R.string.item_save, Modifier.testTag("piece-save"), click = {
-        val item = runCatching { Piece.create(name, requireNotNull(category), color, owned, product?.url ?: link, id, photo) }.getOrNull()
+        val item = runCatching {
+            Piece.create(name, requireNotNull(category), color, owned, product?.url ?: link, id, photo)
+                .copy(measurement = size.measurement, sizeTable = size.table)
+        }.getOrNull()
         when {
             item == null -> error = R.string.fields_invalid
             model.pieces.value.any { item.duplicates(it) } -> duplicate = item
             else -> model.store(item)
         }
-    }, enabled = category != null && !reading && !model.saving)
+    }, enabled = category != null && size.valid && !reading && !model.saving)
     if (original != null) TextButton(onClick = { deleting = true }, modifier = Modifier.testTag("piece-remove")) {
         Text(stringResource(R.string.remove_item), color = MaterialTheme.colorScheme.error)
     }

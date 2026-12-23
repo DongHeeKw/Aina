@@ -1,0 +1,36 @@
+<resources>
+    <string name="home">홈</string>
+    <string name="studio">3D 샘플</string>
+    <string name="add_clothing">옷 사진 등록</string>
+    <string name="cover_title">내 옷장에\n어울릴까?</string>
+    <string name="check_link">상품 링크로 비교</string>
+    <string name="sample_edit">입어보기 샘플</string>
+    <string name="pairings">내 옷과 함께</string>
+    <string name="closet_total">보유 %1$d벌</string>
+    <string name="start_edit">셔츠를 골라 내 사진에 올려 보세요. 평소 입는 옷과 사이즈도 비교할 수 있어요.</string>
+    <string name="contrast">밝기 대비</string>
+    <string name="tonal">비슷한 밝기</string>
+    <string name="link_tab">상품 링크</string>
+    <string name="slot_match">내 옷장 속 %1$s와 함께 입을 수 있어요.</string>
+    <string name="similar_pair">%1$s와 밝기가 비슷해요.</string>
+    <string name="contrast_pair">%1$s와 명암 대비가 뚜렷해요.</string>
+    <string name="measure_item">이 옷의 실측 저장 · 선택</string>
+    <string name="compare_size">내 옷과 사이즈 비교</string>
+    <string name="chest">가슴단면</string>
+    <string name="waist">허리단면</string>
+    <string name="length_cm">총장</string>
+    <string name="table_hint">상품 설명에서 사이즈와 단면, 총장이 있는 표를 복사하세요. 단위는 cm예요.</string>
+    <string name="copy_size">상품 실측표 (cm)</string>
+    <string name="chart_example">사이즈 %1$s 총장\nS 50 68\nM 53 70</string>
+    <string name="table_error">사이즈, %1$s, 총장 열과 각 행의 숫자를 확인하세요. 표를 지워도 상품을 저장할 수 있어요.</string>
+    <string name="demo_sizes">비교 연습용 실측표예요. 실제 판매 상품과 3D 모델의 치수가 아니에요.</string>
+    <string name="owned_measure">옷을 평평하게 놓고 잰 길이(cm)를 저장하면 다른 상품과 비교할 수 있어요.</string>
+    <string name="reference_measure">잘 맞는 같은 종류의 옷을 고르거나, 평평하게 놓고 잰 값(cm)을 입력하세요.</string>
+    <string name="invalid_measure">단면 10~150 cm, 총장 10~220 cm를 모두 입력하거나 두 칸을 비우세요.</string>
+    <string name="closest">가장 가까운 사이즈  %1$s</string>
+    <string name="comparison_note">괄호는 내 옷과의 차이(cm)예요. 단면 차이에 두 배의 가중치를 뒀어요. 소재와 디자인에 따라 착용감은 달라져요.</string>
+    <string name="no_camera">카메라를 열 수 없어요. 사진을 선택해 주세요.</string>
+    <string name="capture_self">셀카 촬영</string>
+    <string name="capture_garment">옷 촬영</string>
+    <string name="auto_position">윤곽을 따라 옷을 배치했어요. 끌거나 두 손가락으로 조절하세요. 실제 핏을 예측하지 않아요.</string>
+</resources>

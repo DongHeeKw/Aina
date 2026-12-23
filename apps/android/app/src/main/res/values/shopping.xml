@@ -1,0 +1,36 @@
+<resources>
+    <string name="home">Home</string>
+    <string name="studio">3D studio</string>
+    <string name="add_clothing">Add clothing</string>
+    <string name="cover_title">Will it work\nwith mine?</string>
+    <string name="check_link">Check a link</string>
+    <string name="sample_edit">Try a sample</string>
+    <string name="pairings">Wear it with</string>
+    <string name="closet_total">%1$d owned</string>
+    <string name="start_edit">Choose a shirt to preview on your photo and compare sizes with a favorite piece.</string>
+    <string name="contrast">Light &amp; dark</string>
+    <string name="tonal">Similar tones</string>
+    <string name="link_tab">Product link</string>
+    <string name="slot_match">Pair with your %1$s.</string>
+    <string name="similar_pair">Similar in lightness to your %1$s.</string>
+    <string name="contrast_pair">Contrasts with your %1$s.</string>
+    <string name="measure_item">Save garment measurements (optional)</string>
+    <string name="compare_size">Compare sizes</string>
+    <string name="chest">Chest width</string>
+    <string name="waist">Waist width</string>
+    <string name="length_cm">Length</string>
+    <string name="table_hint">Paste the size chart with flat width and length in cm, including the headings.</string>
+    <string name="copy_size">Product chart (cm)</string>
+    <string name="chart_example">Size %1$s Length\nS 50 68\nM 53 70</string>
+    <string name="table_error">Check the Size, %1$s and Length columns and each row. Clear the chart to save without it.</string>
+    <string name="demo_sizes">Illustrative chart only. These values do not describe a real product or the 3D model.</string>
+    <string name="owned_measure">Measure this item laid flat in cm to compare it with other products.</string>
+    <string name="reference_measure">Use a similar item you like. Choose a saved garment or enter its flat measurements in cm.</string>
+    <string name="invalid_measure">Enter both width (10–150 cm) and length (10–220 cm), or clear both.</string>
+    <string name="closest">Closest size  %1$s</string>
+    <string name="comparison_note">Parentheses show the difference in cm. Width counts twice as much as length. Fabric and cut affect fit.</string>
+    <string name="no_camera">Camera unavailable. Choose a photo instead.</string>
+    <string name="capture_self">Take a selfie</string>
+    <string name="capture_garment">Photograph item</string>
+    <string name="auto_position">Placed using the outline. Drag, pinch or rotate to adjust. This cannot predict fit.</string>
+</resources>

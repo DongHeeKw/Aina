@@ -10,12 +10,17 @@ import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 
-val Ink = Color(0xff242824)
-val Muted = Color(0xff63665f)
-val Accent = Color(0xff52654c)
-val Paper = Color(0xfffffefa)
+val Ink = Color(0xff211d1b)
+val Muted = Color(0xff6a605b)
+val Accent = Color(0xff822d37)
+val Paper = Color(0xfffffcf6)
+val Blush = Color(0xfff5e8e4)
 
 enum class Mark(val path: String) {
+    CAMERA("M3 7H7L9 4H15L17 7H21Q22 7 22 8V19Q22 20 21 20H3Q2 20 2 19V8Q2 7 3 7M16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13"),
+    HOME("M3 10L12 3L21 10V21H15V14H9V21H3Z"),
+    STUDIO("M12 2L21 7V17L12 22L3 17V7ZM3 7L12 12L21 7M12 12V22"),
+    ARROW("M5 19L19 5M6 5H19V18"),
     LINK("M10 13.8Q7 10.8 11 7L14 4A4.4 4.4 0 0 1 20 10L17 13 M14 10.2Q17 13.2 13 17L10 20A4.4 4.4 0 0 1 4 14L7 11"),
     HANGER("M9 6A3 3 0 1 1 13 8.8Q12 9 12 10L12 11L22 17Q23 19 21 19L3 19Q1 19 2 17L12 11"),
     SAVE("M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17L6 21Z"),

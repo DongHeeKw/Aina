@@ -42,8 +42,12 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
 import androidx.lifecycle.compose.LifecycleStartEffect
 import dev.aina.domain.GarmentPhotoModel
+import dev.aina.domain.Category
+import dev.aina.domain.PhotoPlacement
+import dev.aina.domain.suggestPlacement
 import dev.aina.domain.LayerQuad
 import dev.aina.domain.visibleBounds
 import kotlinx.coroutines.Dispatchers
@@ -52,7 +56,21 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private class PreviewLayers(val base: ImageBitmap, val garment: ImageBitmap, val separated: Boolean)
+private class PreviewLayers(val base: ImageBitmap, val garment: ImageBitmap, val separated: Boolean,
+    val placement: PhotoPlacement?)
+
+private class Reference(val uri: Uri? = null, val picture: Bitmap? = null)
+
+private fun initialPlacement(photo: Bitmap, category: Category?): PhotoPlacement? {
+    val longest = maxOf(192, photo.width, photo.height)
+    val w = (photo.width * 192 / longest).coerceAtLeast(1)
+    val h = (photo.height * 192 / longest).coerceAtLeast(1)
+    val small = photo.scale(w, h, true)
+    val pixels = IntArray(w * h)
+    small.getPixels(pixels, 0, w, 0, 0, w, h)
+    if (small !== photo) small.recycle()
+    return suggestPlacement(pixels, w, h, category)
+}
 
 internal class GarmentLayer(val bitmap: Bitmap, val separated: Boolean)
 
@@ -90,30 +108,37 @@ internal fun garmentLayer(bytes: ByteArray, detail: Bitmap?): GarmentLayer {
 }
 
 @Composable
-internal fun TryPhotoButton(garment: ByteArray, detail: Bitmap?) {
+internal fun TryPhotoButton(garment: ByteArray, detail: Bitmap?, category: Category?) {
     // No saved state for the personal photo, URI or overlay controls.
-    var reference by remember { mutableStateOf<Uri?>(null) }
-    val picker = rememberLauncherForActivityResult(PickVisualMedia()) { reference = it }
+    var reference by remember { mutableStateOf<Reference?>(null) }
+    val picker = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
+        reference = uri?.let { Reference(uri = it) }
+    }
     Column {
-        OutlinedButton(onClick = { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
-            modifier = Modifier.fillMaxWidth().testTag("try-photo")) {
-            Text(stringResource(R.string.try_photo))
+        Text(stringResource(R.string.photo_preview), style = MaterialTheme.typography.titleMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CaptureButton(R.string.capture_self) { reference = Reference(picture = it) }
+            OutlinedButton(onClick = { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
+                modifier = Modifier.weight(1f).testTag("try-photo")) {
+                Text(stringResource(R.string.try_photo))
+            }
         }
         Text(stringResource(R.string.photo_privacy), style = MaterialTheme.typography.bodySmall, color = Muted)
     }
-    reference?.let { uri ->
+    reference?.let { input ->
         val close = { reference = null }
-        LifecycleStartEffect(uri) { onStopOrDispose { close() } }
+        LifecycleStartEffect(input) { onStopOrDispose { close() } }
         Dialog(close, properties = DialogProperties(usePlatformDefaultWidth = false, securePolicy = SecureFlagPolicy.SecureOn)) {
             val resolver = LocalContext.current.contentResolver
-            var layers by remember(uri) { mutableStateOf<PreviewLayers?>(null) }
-            var failed by remember(uri) { mutableStateOf(false) }
-            LaunchedEffect(uri) {
+            var layers by remember(input) { mutableStateOf<PreviewLayers?>(null) }
+            var failed by remember(input) { mutableStateOf(false) }
+            LaunchedEffect(input) {
                 layers = withContext(Dispatchers.IO) {
                     runCatching {
-                        val photo = decodeLocalPhoto(resolver, uri, 1280)
+                        val photo = input.picture ?: decodeLocalPhoto(resolver, requireNotNull(input.uri), 1280)
                         val layer = garmentLayer(garment, detail)
-                        PreviewLayers(photo.asImageBitmap(), layer.bitmap.asImageBitmap(), layer.separated)
+                        PreviewLayers(photo.asImageBitmap(), layer.bitmap.asImageBitmap(), layer.separated,
+                            if (layer.separated) initialPlacement(photo, category) else null)
                     }.getOrNull()
                 }
                 failed = layers == null
@@ -173,8 +198,10 @@ private class Placement(
 
 @Composable
 private fun ColumnScope.PhotoCanvas(layers: PreviewLayers) {
-    var center by remember { mutableStateOf(Offset(.5f, .45f)) }
-    var scale by remember { mutableFloatStateOf(.56f) }
+    val start = layers.placement?.let { Offset(it.centerX, it.centerY) } ?: Offset(.5f, .45f)
+    val span = layers.placement?.span ?: .56f
+    var center by remember { mutableStateOf(start) }
+    var scale by remember { mutableFloatStateOf(span) }
     var angle by remember { mutableFloatStateOf(0f) }
     var visible by remember { mutableStateOf(true) }
     val base = layers.base
@@ -244,6 +271,7 @@ private fun ColumnScope.PhotoCanvas(layers: PreviewLayers) {
     }
     Text(stringResource(when {
         editing && visible -> R.string.photo_guide
+        layers.placement != null -> R.string.auto_position
         layers.separated -> R.string.photo_move
         else -> R.string.photo_fallback
     }), color = Muted, style = MaterialTheme.typography.bodySmall)
@@ -252,9 +280,9 @@ private fun ColumnScope.PhotoCanvas(layers: PreviewLayers) {
         Slider(scale, { scale = it }, Modifier.weight(1f).padding(horizontal = 12.dp), enabled = visible && !editing,
             valueRange = .08f..1.6f)
         TextButton({
-            scale = .56f
+            scale = span
             angle = 0f
-            center = Offset(.5f, .45f)
+            center = start
             visible = true
             editing = false
             quad = LayerQuad()
