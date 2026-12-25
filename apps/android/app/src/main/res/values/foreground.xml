@@ -1,0 +1,10 @@
+<resources>
+    <string name="photo_reveal">Reveal</string>
+    <string name="photo_brush">Brush size</string>
+    <string name="photo_undo">Undo</string>
+    <string name="photo_reveal_help">Brush over hands, hair or accessories to bring them in front of the clothing.</string>
+    <string name="photo_corners_short">Corners</string>
+    <string name="photo_original_short">Original</string>
+    <string name="photo_clothing_short">Clothing</string>
+    <string name="photo_comparing">Viewing your original photo. Tap Clothing to return.</string>
+</resources>

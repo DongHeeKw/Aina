@@ -1,0 +1,10 @@
+<resources>
+    <string name="photo_reveal">원본 복원</string>
+    <string name="photo_brush">브러시 크기</string>
+    <string name="photo_undo">실행 취소</string>
+    <string name="photo_reveal_help">손이나 머리카락, 액세서리가 옷 앞에 보이도록 해당 부분을 문질러 주세요.</string>
+    <string name="photo_corners_short">모서리</string>
+    <string name="photo_original_short">원본 보기</string>
+    <string name="photo_clothing_short">옷 보기</string>
+    <string name="photo_comparing">원본 사진을 보고 있어요. 돌아가려면 옷 보기를 누르세요.</string>
+</resources>

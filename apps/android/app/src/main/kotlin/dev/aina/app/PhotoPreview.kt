@@ -7,12 +7,15 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
+import android.graphics.RectF
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
@@ -33,6 +36,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
@@ -196,6 +200,14 @@ private class Placement(
     }
 }
 
+private enum class PhotoTool { MOVE, CORNERS, REVEAL }
+
+@Composable
+private fun PhotoToolLabel(shortLabel: Int, action: Int) {
+    val label = stringResource(action)
+    Text(stringResource(shortLabel), Modifier.clearAndSetSemantics { contentDescription = label })
+}
+
 @Composable
 private fun ColumnScope.PhotoCanvas(layers: PreviewLayers) {
     val start = layers.placement?.let { Offset(it.centerX, it.centerY) } ?: Offset(.5f, .45f)
@@ -207,7 +219,11 @@ private fun ColumnScope.PhotoCanvas(layers: PreviewLayers) {
     val base = layers.base
     val layer = layers.garment
     var quad by remember { mutableStateOf(LayerQuad()) }
-    var editing by remember { mutableStateOf(false) }
+    var tool by remember(base) { mutableStateOf(PhotoTool.MOVE) }
+    val editing = tool == PhotoTool.CORNERS
+    val revealing = tool == PhotoTool.REVEAL
+    val foreground = remember(base) { PhotoForeground() }
+    var radius by remember { mutableFloatStateOf(.035f) }
     val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG) }
     val matrix = remember { Matrix() }
     val source = remember(layer) {
@@ -215,12 +231,29 @@ private fun ColumnScope.PhotoCanvas(layers: PreviewLayers) {
         val h = layer.height.toFloat()
         floatArrayOf(0f, 0f, w, 0f, w, h, 0f, h)
     }
-    val description = stringResource(if (layers.separated) R.string.photo_cut else R.string.photo_full)
+    val description = stringResource(when {
+        !visible -> R.string.photo_original_short
+        layers.separated -> R.string.photo_cut
+        else -> R.string.photo_full
+    })
     Canvas(Modifier.fillMaxWidth().weight(1f).background(Paper, RoundedCornerShape(16.dp))
         .testTag("photo-canvas").semantics { contentDescription = description }
-        .pointerInput(base, visible, editing) {
+        .pointerInput(base, visible, tool, radius) {
             if (!visible) return@pointerInput
-            if (editing) {
+            if (revealing) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    val frame = Placement(size.width.toFloat(), size.height.toFloat(), base, layer, center, scale, angle)
+                    down.consume()
+                    foreground.begin((down.position.x - frame.x) / frame.w, (down.position.y - frame.y) / frame.h, radius)
+                    while (true) {
+                        val touch = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                        if (!touch.pressed) break
+                        touch.consume()
+                        foreground.extend((touch.position.x - frame.x) / frame.w, (touch.position.y - frame.y) / frame.h)
+                    }
+                }
+            } else if (editing) {
                 var active = -1
                 val placement = Placement(size.width.toFloat(), size.height.toFloat(), base, layer, center, scale, angle)
                 detectDragGestures(
@@ -253,8 +286,18 @@ private fun ColumnScope.PhotoCanvas(layers: PreviewLayers) {
             val target = FloatArray(8) { i -> if (i % 2 == 0) points[i / 2].x else points[i / 2].y }
             if (matrix.setPolyToPoly(source, 0, target, 0, 4)) {
                 clipRect(frame.x, frame.y, frame.x + frame.w, frame.y + frame.h) {
-                    rotate(angle, frame.pivot) {
-                        drawIntoCanvas { it.nativeCanvas.drawBitmap(layer.asAndroidBitmap(), matrix, paint) }
+                    drawIntoCanvas {
+                        val canvas = it.nativeCanvas
+                        val area = RectF(frame.x, frame.y, frame.x + frame.w, frame.y + frame.h)
+                        foreground.draw(canvas, area) {
+                            val saved = canvas.save()
+                            try {
+                                canvas.rotate(angle, frame.pivot.x, frame.pivot.y)
+                                canvas.drawBitmap(layer.asAndroidBitmap(), matrix, paint)
+                            } finally {
+                                canvas.restoreToCount(saved)
+                            }
+                        }
                     }
                 }
             }
@@ -270,34 +313,54 @@ private fun ColumnScope.PhotoCanvas(layers: PreviewLayers) {
         }
     }
     Text(stringResource(when {
-        editing && visible -> R.string.photo_guide
+        !visible -> R.string.photo_comparing
+        revealing -> R.string.photo_reveal_help
+        editing -> R.string.photo_guide
         layers.placement != null -> R.string.auto_position
         layers.separated -> R.string.photo_move
         else -> R.string.photo_fallback
     }), color = Muted, style = MaterialTheme.typography.bodySmall)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.photo_size), style = MaterialTheme.typography.labelLarge)
-        Slider(scale, { scale = it }, Modifier.weight(1f).padding(horizontal = 12.dp), enabled = visible && !editing,
-            valueRange = .08f..1.6f)
-        TextButton({
-            scale = span
-            angle = 0f
-            center = start
-            visible = true
-            editing = false
-            quad = LayerQuad()
-        }) {
-            Text(stringResource(R.string.photo_reset))
-        }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (layers.separated) {
-            FilledTonalButton({ editing = !editing }, Modifier.weight(1f).testTag("photo-align"), enabled = visible) {
-                Text(stringResource(if (editing) R.string.photo_done else R.string.photo_align))
+        if (revealing) {
+            Text(stringResource(R.string.photo_brush), style = MaterialTheme.typography.labelLarge)
+            Slider(radius, { radius = it }, Modifier.weight(1f).padding(horizontal = 12.dp),
+                enabled = visible, valueRange = PhotoForeground.BRUSH_RANGE)
+            TextButton(foreground::undo, Modifier.testTag("photo-undo"), enabled = visible && foreground.canUndo) {
+                Text(stringResource(R.string.photo_undo))
+            }
+        } else {
+            Text(stringResource(R.string.photo_size), style = MaterialTheme.typography.labelLarge)
+            Slider(scale, { scale = it }, Modifier.weight(1f).padding(horizontal = 12.dp),
+                enabled = visible && !editing, valueRange = .08f..1.6f)
+            TextButton({
+                scale = span
+                angle = 0f
+                center = start
+                visible = true
+                tool = PhotoTool.MOVE
+                quad = LayerQuad()
+                foreground.clear()
+            }) {
+                Text(stringResource(R.string.photo_reset))
             }
         }
-        OutlinedButton({ visible = !visible }, Modifier.weight(1f).testTag("photo-compare")) {
-            Text(stringResource(if (visible) R.string.photo_original else R.string.photo_show))
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        val padding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
+        if (layers.separated) {
+            FilledTonalButton({ tool = if (editing) PhotoTool.MOVE else PhotoTool.CORNERS },
+                Modifier.weight(1f).testTag("photo-align"), enabled = visible, contentPadding = padding) {
+                if (editing) Text(stringResource(R.string.photo_done))
+                else PhotoToolLabel(R.string.photo_corners_short, R.string.photo_align)
+            }
+            FilledTonalButton({ tool = if (revealing) PhotoTool.MOVE else PhotoTool.REVEAL },
+                Modifier.weight(1f).testTag("photo-reveal"), enabled = visible, contentPadding = padding) {
+                Text(stringResource(if (revealing) R.string.photo_done else R.string.photo_reveal))
+            }
+        }
+        OutlinedButton({ visible = !visible }, Modifier.weight(1f).testTag("photo-compare"), contentPadding = padding) {
+            if (visible) PhotoToolLabel(R.string.photo_original_short, R.string.photo_original)
+            else PhotoToolLabel(R.string.photo_clothing_short, R.string.photo_show)
         }
     }
 }
